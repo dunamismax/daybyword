@@ -49,7 +49,9 @@ printf '%s' "$headers" | grep -qi '^x-dbw-route:' && problem "the route marker l
 
 for path in / /today /settings; do
   page=$(curl -fsS "$base$path")
-  printf '%s' "$page" | grep -Eqi '(src|href)="(https?:)?//' && problem "$path loads from another host"
+  # The canonical link names the page's own address and loads nothing (P29.12).
+  printf '%s' "$page" | sed -E 's/<link rel="canonical"[^>]*>//g' | grep -Eqi '(src|href)="(https?:)?//' &&
+    problem "$path loads from another host"
   printf '%s' "$page" | grep -q 'name="robots" content="noindex"' || problem "$path is not noindex (P7.7)"
   sheet=$(printf '%s' "$page" | grep -oE 'href="\.?/_app/immutable/assets/[^"]+\.css"' | head -n 1 | sed -E 's/^href="\.?//; s/"$//')
   [ -n "$sheet" ] && [ "$(status "$sheet")" = 200 ] || problem "$path's stylesheet does not load"
