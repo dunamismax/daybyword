@@ -14,6 +14,7 @@
   const reaches: [StringKey, StringKey][] = [
     ["privacy.pages", "privacy.pages-text"],
     ["privacy.compute", "privacy.compute-text"],
+    ["privacy.limit", "privacy.limit-text"],
     ["privacy.log", "privacy.log-text"],
     ["privacy.database", "privacy.database-text"],
     ["privacy.backups", "privacy.backups-text"],

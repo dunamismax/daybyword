@@ -840,6 +840,7 @@ describe("the privacy policy and terms (P16.3, P16.4)", () => {
     for (const key of [
       "privacy.short-text",
       "privacy.compute-text",
+      "privacy.limit-text",
       "privacy.log-text",
       "privacy.storage-intro",
       "privacy.email-text",

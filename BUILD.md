@@ -17,10 +17,10 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0 under way: daybyword.com serves bde8180 (2026-11-30); TestFlight build 155 (0.1.0, 44d807c) uploaded 2026-11-22, without Phase 29's fixes; build 143 before it, which the owner tested and found working. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5 (P15.2, P15.4, P15.5, P15.6; P15.1a done). Phase 29 (a code review's fixes, D43; added 2026-11-30): 6 of 15 (P29.1–P29.6; Part A's P29.7 and P29.8 are open). |
+| **Phase** | M3 Version 1.0 under way: daybyword.com serves bde8180 (2026-11-30); TestFlight build 155 (0.1.0, 44d807c) uploaded 2026-11-22, without Phase 29's fixes; build 143 before it, which the owner tested and found working. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5 (P15.2, P15.4, P15.5, P15.6; P15.1a done). Phase 29 (a code review's fixes, D43; added 2026-11-30): 7 of 15 (P29.1–P29.6 and P29.8; Part A's P29.7 is open). |
 | **Next item** | **P29.7** (dispatch the CI workflow and record each job), then Phase 29's Part B (**P29.9** to P29.12; P29.13 on release day) before P18.4, and Part C during the beta. **A new TestFlight build** is needed before beta readers have P29.1 to P29.3 (build 155 does not have them; `make archive`, `make testflight`, docs/release.md). **P18.3**, the beta, which the owner starts (D36); then P18.4 (App Review, with the owner's go-ahead), P18.5 and P18.7 on release day; in Phase 17 only P17.1b and P17.9 remain, both waiting on the owner with a device. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it (D38's letters come with their plans, after 1.0) |
-| **Waiting on the owner** | **P29.8**: approve the sentence drafted under P29.8 for the privacy policy, about the POST limit, or give other words. **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download |
+| **Waiting on the owner** | **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download |
 | **Live** | https://daybyword.com, in development (noindex, robots blocked), serves bde8180 (deployed 2026-11-30): Phase 29's web fixes are live (the page's scripts at content addresses, P29.4; marks made offline, P29.5; History before a plan begins). TestFlight still has build 155 from 44d807c, without the app's fixes (P29.1 to P29.3). |
 | **Last updated** | 2026-11-30 |
 
@@ -147,7 +147,7 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 16 | Public pages, legal, and App Store readiness | M3 Version 1.0 | 9 | 9 |
 | 17 | Quality hardening | M3 Version 1.0 | 9 | 7 |
 | 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 3 |
-| 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 6 |
+| 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 7 |
 | 19–28, 30 | After 1.0 | roadmap | — | — |
 
 **Now**, at the top of this file, holds the current state and the next item.
@@ -577,8 +577,10 @@ Added 2026-11-30 (D43) from a code review of the whole repository. Every finding
   - *Result (agent, 2026-11-30):* README's Status, Technology table, milestones, layout line and quick start say what exists (eight plans, Today, Progress, widgets, Siri, the installable web app, TestFlight, not yet on the App Store), and AGENTS.md §2 step 6 now names README's Status in the end-of-session list.
 - [ ] **P29.7** The manual CI workflow runs what the Makefile now is (D31). In `.github/workflows/check.yml` the `web-linux` job runs `make smoke-web`, which now needs the catalog export (the Swift compiler) and a PostgreSQL 18 (`scripts/with-catalog.sh`); the job installs neither, and its own comment says "without the catalog compiler". The `macos` job runs `make tour-web`, which now drives Chrome and Safari after Firefox, and installs only Firefox. Install what each job needs, or give the jobs targets that need no more than they have (for example a choice of browsers for the tour), leaving `make check` and `make tour-web` as they are locally. Dispatch the workflow once, read every job's result and record it here; if it cannot be dispatched (the runner's label, minutes), say so instead of ticking.
   - *Note (agent, 2026-11-30):* done in the files, not yet proved by a run. `make tour-web` takes `TOUR_BROWSERS` (default `firefox chrome safari`); the `macos` job installs Chrome as well and tours Firefox and Chrome (Safari's driver needs the owner's setting and a visible window, so it stays on the owner's Mac); the `web-linux` job runs `lint-web types-web test-web build-web db-drift`, which need neither Swift nor PostgreSQL. Left to do: dispatch the workflow, read each job, record it here, and tick.
-- [ ] **P29.8 [OWNER]** The privacy policy names the POST limit. To limit POSTs (P17.7, E62) the server keeps a salted hash of the sender's address in memory for a minute, while the policy's "What reaches daybyword.com" says the server "keeps nothing". Draft one plain sentence for `docs/legal/privacy.md` and the page's string-table text (in memory only, for a minute, to stop floods; never in a log, a file or the database) for the owner to approve, as P16.3 was; publish only then. In the same commit correct the comment in `web/src/hooks.server.ts`: a reader's record does reach the server to be worked out, and is not kept. This settles the question left in the 2026-11-22 handoff.
+- [x] **P29.8 [OWNER]** The privacy policy names the POST limit. To limit POSTs (P17.7, E62) the server keeps a salted hash of the sender's address in memory for a minute, while the policy's "What reaches daybyword.com" says the server "keeps nothing". Draft one plain sentence for `docs/legal/privacy.md` and the page's string-table text (in memory only, for a minute, to stop floods; never in a log, a file or the database) for the owner to approve, as P16.3 was; publish only then. In the same commit correct the comment in `web/src/hooks.server.ts`: a reader's record does reach the server to be worked out, and is not kept. This settles the question left in the 2026-11-22 handoff.
   - *Draft for the owner (agent, 2026-11-30), not published:* a new point under "What reaches daybyword.com, and what it keeps", after "Working out Today and Progress": "**A limit on requests.** So that no one can flood the site, the server counts how many times one internet address sends it something within a minute. The count is held in memory only, for that minute, against a one-way code made from the address rather than the address itself, and is never written to a log, a file, or the database." When the owner approves it (or gives other words), add it to `docs/legal/privacy.md` and the page's strings, and move the effective date. The comment in `web/src/hooks.server.ts` is already corrected.
+  - *Owner (2026-11-30):* approved the sentence as drafted.
+  - *Result (agent, 2026-11-30):* added as drafted to `docs/legal/privacy.md` and to `/privacy` (`privacy.limit`, `privacy.limit-text`), after "Working out Today and Progress"; the policy's effective date is now 30 November 2026, and the production test looks for the new point.
 
 ### Part B: before 1.0 is submitted
 
@@ -634,9 +636,9 @@ finished or an item points there.
 *Replaced each session; keep under 25 lines. History lives in Git.*
 
 - **2026-11-30:** Phase 29 added from a code review (D43), and its Part A
-  worked: P29.1 to P29.6 are done (E63, E64); P29.7 is changed but not yet
-  proved by a CI run; P29.8 waits on the owner's approval of a drafted
-  sentence. Part B (P29.9 on) is next.
+  worked: P29.1 to P29.6 and P29.8 are done (E63, E64; the owner approved
+  the privacy sentence, now published); P29.7 is changed but not yet
+  proved by a CI run. Part B (P29.9 on) is next.
 - **Checks on this work:** `make check`, `make audit-web`, the engine cases
   in Firefox, the web tour in Firefox (700) and Chrome (1041), every app UI
   test and Linux: see the last commit's body for what passed. **Safari's
@@ -654,5 +656,5 @@ finished or an item points there.
 - **Not verified:** P29.3 on iOS 26 (no simulator) and on a Lock Screen;
   the widget's own redraw after Mark read lags in the Simulator, as P12.2a
   found.
-- **Waiting on the owner:** P29.8's sentence, P17.9, P17.1b, P12.2b,
+- **Waiting on the owner:** P17.9, P17.1b, P12.2b,
   P12.6b, P15.1b, and P18.3 (start the beta). P18.4 needs the go-ahead.

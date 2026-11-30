@@ -1,7 +1,8 @@
 # Privacy policy
 
 *Approved by the owner on 2026-11-22 (BUILD.md P16.3, with P16.4's
-statement of cookies and browser storage) and published as
+statement of cookies and browser storage), and its point on the limit on
+requests on 2026-11-30 (P29.8), and published as
 daybyword.com/privacy, linked from every page's footer, Support, and
 Settings in the app and on the web. The page's words are keys in
 `web/src/lib/strings.ts` (`privacy.*`) and its storage list is
@@ -10,7 +11,7 @@ every statement true of the code and the server.*
 
 ---
 
-**Effective:** 22 November 2026
+**Effective:** 30 November 2026
 
 ## The short version
 
@@ -56,6 +57,11 @@ nothing else needs deleting.
   whether to show reading days in a row), to daybyword.com. The server
   works out the answer in memory and keeps nothing: none of it is written
   to a database, a file, or a log.
+- **A limit on requests.** So that no one can flood the site, the server
+  counts how many times one internet address sends it something within a
+  minute. The count is held in memory only, for that minute, against a
+  one-way code made from the address rather than the address itself, and is
+  never written to a log, a file, or the database.
 - **The server's log.** For each request the server notes the method (such
   as GET), the sort of page it was for (such as "a plan's page", never
   which plan), the answer's status, and how long it took. It does not note

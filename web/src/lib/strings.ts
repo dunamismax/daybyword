@@ -456,7 +456,7 @@ const english = {
   "privacy.title": "Privacy policy",
   "privacy.description":
     "Day by Word keeps your reading record on your phone or in your browser, not on its server. No accounts, analytics, advertising, or tracking.",
-  "privacy.effective": "Effective 22 November 2026.",
+  "privacy.effective": "Effective 30 November 2026.",
   "privacy.short": "The short version",
   "privacy.short-text":
     "Day by Word keeps your reading record on your phone or in your browser, not on our server. There are no accounts, analytics, advertising, or tracking, and nothing about you is sold or shared.",
@@ -480,6 +480,9 @@ const english = {
   "privacy.compute": "Working out Today and Progress.",
   "privacy.compute-text":
     "To show Today and Progress, and to record a new mark, your browser sends your reading record (the plans you started and what you marked, with their dates), with the settings that shape the page (book names, the way you read, your translation, and whether to show reading days in a row), to daybyword.com. The server works out the answer in memory and keeps nothing: none of it is written to a database, a file, or a log.",
+  "privacy.limit": "A limit on requests.",
+  "privacy.limit-text":
+    "So that no one can flood the site, the server counts how many times one internet address sends it something within a minute. The count is held in memory only, for that minute, against a one-way code made from the address rather than the address itself, and is never written to a log, a file, or the database.",
   "privacy.log": "The server's log.",
   "privacy.log-text":
     "For each request the server notes the method (such as GET), the sort of page it was for (such as a plan's page, never which plan), the answer's status, and how long it took. It does not note your IP address, the address you opened, its query, what you sent, or any cookie. The log is kept in the server's system journal for at most 30 days. The web server in front of the site writes no access log.",
