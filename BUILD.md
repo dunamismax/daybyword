@@ -17,12 +17,12 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0 under way: daybyword.com serves 44d807c; TestFlight build 155 (0.1.0, 44d807c) uploaded 2026-11-22; build 143 before it, which the owner tested and found working. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5 (P15.2, P15.4, P15.5, P15.6; P15.1a done). |
-| **Next item** | **P18.3**, the beta, which the owner starts (D36); then P18.4 (App Review, with the owner's go-ahead), P18.5 and P18.7 on release day; in Phase 17 only P17.1b and P17.9 remain, both waiting on the owner with a device. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b |
+| **Phase** | M3 Version 1.0 under way: daybyword.com serves 44d807c; TestFlight build 155 (0.1.0, 44d807c) uploaded 2026-11-22; build 143 before it, which the owner tested and found working. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5 (P15.2, P15.4, P15.5, P15.6; P15.1a done). Phase 29 (a code review's fixes, D43; added 2026-11-30): 0 of 15. |
+| **Next item** | **P29.1**, then the rest of Phase 29's Part A (an agent can do all of it but the approval in P29.8), before the beta's readers are invited; Part B before P18.4; Part C during the beta. Then a TestFlight build and a deploy, so the fixes reach readers. **P18.3**, the beta, which the owner starts (D36); then P18.4 (App Review, with the owner's go-ahead), P18.5 and P18.7 on release day; in Phase 17 only P17.1b and P17.9 remain, both waiting on the owner with a device. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it (D38's letters come with their plans, after 1.0) |
-| **Waiting on the owner** | **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download |
+| **Waiting on the owner** | **P29.8**: approve one sentence for the privacy policy about the POST limit, once an agent has drafted it. **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download |
 | **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 44d807c (deployed 2026-11-22, with the 4M body limit): the legal pages, Phase 17's work, P18.1 and P18.9 are live. TestFlight has build 155 from the same commit. |
-| **Last updated** | 2026-11-22 |
+| **Last updated** | 2026-11-30 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
 **daybyword.com**, registered by the owner at Cloudflare on 2026-10-30. The
@@ -147,7 +147,8 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 16 | Public pages, legal, and App Store readiness | M3 Version 1.0 | 9 | 9 |
 | 17 | Quality hardening | M3 Version 1.0 | 9 | 7 |
 | 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 3 |
-| 19–28 | After 1.0 | roadmap | — | — |
+| 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 0 |
+| 19–28, 30 | After 1.0 | roadmap | — | — |
 
 **Now**, at the top of this file, holds the current state and the next item.
 
@@ -364,6 +365,7 @@ Engineering consequences go in `docs/decisions.md`.
 | D40 | Previous unified stack | Next.js/PostgreSQL/Expo migration plan (owner, 2026-11-02); **withdrawn and superseded by D41 before implementation**. Its PM.1–PM.11 items are retired, never reused; Git retains their text. |
 | D41 | Final stack, with only needed languages | *Web details superseded by D42 (owner, 2026-11-20); the rest stands.* **Owner, 2026-11-02:** Astro web, PostgreSQL with Drizzle (not server SQLite); React islands/Tailwind/shadcn only where useful. Swift and Python exist only where the project needs or requests them. The existing iPhone/iPad app justifies retaining SwiftUI; no Expo/Tauri or new native targets. Python is optional tooling, using uv/ruff if introduced, not a required rewrite. Astro APIs are the network boundary; clients never connect to Postgres. Better Auth remains deferred to Phase 14; no AI SDK/features under D23. Preserve Morning, offline/no-account privacy, app identity, catalog rights and 1.0 scope. Phase M aligns the foundation first; this session only updates docs. E33 records engine and data boundaries. |
 | D42 | The stack | **SvelteKit 3 · Svelte 5 · TypeScript · Tailwind CSS 4 · PostgreSQL 18 + Drizzle ORM · Node (adapter-node) · Caddy** (owner, 2026-11-20). Replaces D41's Astro web choice and its optional React islands and shadcn: pages, form actions and `/api/v1` endpoints are SvelteKit routes, interaction is Svelte 5 components, styling is Tailwind CSS 4 with Morning's tokens, and the server is adapter-node's standalone Node build behind the existing host Caddy. PostgreSQL moves from 17 to 18. Everything else in D41 stands: the native SwiftUI app and its packages, the Swift catalog compiler as the rights gate, one engine specification with Swift and TypeScript runtimes held to the same fixtures (E33), no server SQLite, no AI, offline/no-account privacy, Morning, the app's identity, and the 1.0 scope. Better Auth (Phase 14) runs inside SvelteKit. E36 records the engineering. |
+| D43 | A code review's findings | **Added to this plan as Phase 29** (owner, 2026-11-30): the owner asked that the findings and recommendations of a review of the whole repository be checked against the code and written here for agents to carry out. Placement (agent, 2026-11-30): the fixes come before the beta's readers are invited and the polish before submission; two additions for readers join the path, importing a reading record and changing an active plan's schedule, worked during the beta without holding the submission; working out the web's Today in the browser comes after 1.0 (roadmap Phase 30), since D39 (4) stands for 1.0. One suggestion was checked and left out, with its reason (WAL for the shared journal). |
 
 ---
 
@@ -412,9 +414,9 @@ README.md has the architecture and layout.
 - **M2 First light** (Phase 8): Today, marking, reminders, the return flow,
   and three original plans, on TestFlight and at daybyword.com. This opens
   [GATE DEMO].
-- **M3 Version 1.0** (Phases 9–18): choosing a plan, the eight-plan launch
-  catalog, progress, widgets, print, the installable web app, legal pages,
-  hardening, the beta, and launch.
+- **M3 Version 1.0** (Phases 9–18 and 29): choosing a plan, the eight-plan
+  launch catalog, progress, widgets, print, the installable web app, legal
+  pages, hardening, the review's fixes (Phase 29), the beta, and launch.
 - **After 1.0** ([docs/roadmap.md](docs/roadmap.md)): church calendars and
   historic plans, accounts and sync, more ways to read, companion plans,
   groups, the plan builder, more traditions and languages, the Watch, Mac,
@@ -555,7 +557,47 @@ Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md).
   - *Note (agent, 2026-11-22):* begun: a scan of both string tables for guilt, urgency and spiritual claims found one app string the web's voice test would refuse ("The readings you missed stay in your history."), now "Earlier readings stay in your history." as on the web, and `scripts/strings.swift check` now refuses the web test's words (and "!") in the app's catalog too. The full read of every string remains.
   - *Result (agent, 2026-11-22):* every string read: the app's 426 interface keys, its three Siri phrases, and the web's whole table (pages, legal pages, Support, the criteria). No guilt, urgency, ranking, spiritual claim about a record, or tradition-specific word; "miss a day" appears only as reassurance. One sentence was untrue and is fixed: Settings on the web said its choices were "never sent to daybyword.com", but book names, how you read, the translation and reading days in a row go with the record when Today and Progress are worked out (as the privacy policy says); it now says so, and its test checks the new wording.
 
+## Phase 29: Review fixes and two additions
+
+Added 2026-11-30 (D43) from a code review of the whole repository. Every finding below was checked against the code first, and where the check found more, the item says so. **Part A comes before the beta's readers are invited (P18.3), and Parts A and B before P18.4.** Part C is worked during the beta and does not hold P18.4: whatever of it is unfinished when 1.0 is submitted ships in the first update. Items within a part are *(parallel-safe)*. Every fix lands with a test that fails without it, and a fix a reader can see is seen working where it runs (AGENTS.md §7). Beta readers have an app fix only after a new TestFlight build, and a web fix only after a deploy.
+
+### Part A: before the beta
+
+- [ ] **P29.1** History opens for a plan that has not begun. `PlanHistoryView.history` (`apple/App/Sections/PlanHistoryView.swift`) builds the "Read on" picker's range as `enrollment.start…today`, and Swift stops the app on a range whose start is after its end. A plan may start on any later date (`StartPlanView`'s "Start on"), Today handles such a plan (`.upcoming`), and Progress links every plan to its History, so opening History for one crashes; so does a device clock set back to before the start. Show the picker only when the start is not after today, and say plainly when the plan begins (no countdown). Look for the same mistake in the app's other date ranges. A UI test starts a plan a week ahead (`-today`) and opens its History; a unit test covers the clock set back. On the web the date field's `min` after `max` does no harm, but read History there for the same plan and fix anything that reads oddly.
+- [ ] **P29.2** The widgets refresh at the day's end across clock changes. `getTimeline` (`apple/Widgets/Widgets.swift`) takes the next midnight to be the start of the day 24 hours from now. On a 25-hour day, a timeline made in the first hour is given today's own midnight, already past, so each reload asks for another at once until 01:00. Found in checking: on the evening before a 23-hour day, a timeline made after 23:00 skips a whole day, and the widget shows yesterday's reading until something else reloads it. Use the calendar instead (the start of today plus one day, `Calendar.date(byAdding: .day, …)`), in a function that takes the calendar and the time, with a unit test through a spring change, an autumn change and an ordinary night. Check every widget's provider.
+- [ ] **P29.3** Mark read from a widget settles that reading's reminder. `MarkReadIntent` (`apple/Shared/MarkReadIntent.swift`) records the mark and reloads the widgets, but only the app reschedules reminders, when it next comes forward (`RootView`, `ReminderScheduler.reschedule`). A reader who marks from the Home or Lock Screen before the reminder's time is still reminded of a reading already read, and a reminder already delivered stays on the Lock Screen. After a widget's mark, with the app not opened, that reading's pending reminder must not arrive and a delivered one must go. First find out, from Apple's current documentation and in the Simulator, which process runs the widget's intent and whether it can reach the app's pending and delivered notifications. Then choose and record (docs/decisions.md): remove that reading's requests by identifier from the intent, right only where the engine's reminder rules give the same answer (docs/engine.md, "Reminders": the daily limit may let another plan's reminder through); or have the app's own scheduler run. A full reschedule outside the app needs the reminder preferences (`ReminderPreferences`: quiet hours, the daily limit, snoozes, now in `UserDefaults.standard`) in the App Group's defaults with a one-time copy, as "Name the reading" already is; move them only if the chosen way needs it. Check the Siri and Shortcuts mark (`apple/App/Intents/`) for the same gap. Seen in the Simulator: a reminder two minutes ahead, the reading marked from the widget, and no reminder arrives. The app still makes no network request (`scripts/check-imports.sh`).
+- [ ] **P29.4** A release's scripts reach the reader with the release. The eight scripts in `web/static/assets/` are linked by fixed names (`web/src/app.html`) and served with `max-age=3600` (`web/server.ts`). (a) The service worker's `keepRelease` fills each release's cache with `cache.addAll`, which reads through the browser's HTTP cache, so after a deploy the new worker can keep the previous release's `/assets/reading.js` and then serve it, cache first, for as long as that release lasts. Fetch every kept file and page past the HTTP cache (`new Request(url, { cache: "reload" })`). (b) Without a worker, a browser runs a script up to an hour old against new pages and endpoints. Give these scripts addresses that change with their contents (through Vite's build, or a content hash the build writes into the address), keeping `script-src 'self'` and E38; make the worker's match (`files.includes(url.pathname)`) and the tests that read these files by name follow; record the choice as a decision that revises E38's hour for them. Production tests: kept files are requested with `cache: "reload"`; a changed script changes its address and an unchanged one keeps it. Update AGENTS.md §11's service-worker pitfall if its advice changes.
+- [ ] **P29.5** Marks made offline on the web (`web/static/assets/reading.js`). When a mark is kept for later: (a) every button in the card is disabled, **Copy reference** among them: disable the mark buttons only. (b) The comment says "the card says so", but only the page's offline note shows: say on the card itself, in words from the string table, that the mark is waiting. (c) The kept copy of Today (`dbw.today-ahead`) still shows the reading unread, so reloading Today offline offers Mark read again and queues a second mark for the same reading: show a reading with a waiting mark as waiting whenever kept cards are shown, and never queue two marks for one reading. (d) Found in checking: `/api/v1/events` refuses a mark on a reading already settled (422, "the change means nothing"), and `sendPending` stops at the first refusal and never removes it, so one duplicate, or a reading also marked in another tab, blocks every later offline mark for good. A queued mark the server refuses (a 4xx, not a network failure or a 5xx) is dropped and the rest are sent. The web tour's offline run covers each: Copy while offline, the reload, two marks then online, and a refused mark followed by a good one.
+- [ ] **P29.6** README.md says what is true. Its Status still reads "nothing is ready to read with yet (2026-11-21)", "A plan cannot be started there yet", "the catalog's first three plans", "not yet on the App Store or in a beta" and "Next: first light"; its Technology table says "a placeholder widget", "scheduling is specified and being built (Phase 5)" and "No plans yet". The repository is public (D4), so a visitor reads this first. Rewrite both from **Now** and the Build status table (eight plans, Today, Progress, widgets, Siri, the installable web app, TestFlight), read the rest of README for the same drift, and add README's Status to AGENTS.md §2 step 6's end-of-session list so it stays current.
+- [ ] **P29.7** The manual CI workflow runs what the Makefile now is (D31). In `.github/workflows/check.yml` the `web-linux` job runs `make smoke-web`, which now needs the catalog export (the Swift compiler) and a PostgreSQL 18 (`scripts/with-catalog.sh`); the job installs neither, and its own comment says "without the catalog compiler". The `macos` job runs `make tour-web`, which now drives Chrome and Safari after Firefox, and installs only Firefox. Install what each job needs, or give the jobs targets that need no more than they have (for example a choice of browsers for the tour), leaving `make check` and `make tour-web` as they are locally. Dispatch the workflow once, read every job's result and record it here; if it cannot be dispatched (the runner's label, minutes), say so instead of ticking.
+- [ ] **P29.8 [OWNER]** The privacy policy names the POST limit. To limit POSTs (P17.7, E62) the server keeps a salted hash of the sender's address in memory for a minute, while the policy's "What reaches daybyword.com" says the server "keeps nothing". Draft one plain sentence for `docs/legal/privacy.md` and the page's string-table text (in memory only, for a minute, to stop floods; never in a log, a file or the database) for the owner to approve, as P16.3 was; publish only then. In the same commit correct the comment in `web/src/hooks.server.ts`: a reader's record does reach the server to be worked out, and is not kept. This settles the question left in the 2026-11-22 handoff.
+
+### Part B: before 1.0 is submitted
+
+- [ ] **P29.9** The POST limit, hardened (`web/server.ts`). (a) A `DBW_POST_LIMIT` that is not a positive whole number silently turns the limit off (`count > NaN` is never true): refuse to start instead. (b) The table of clients can grow without bound inside its minute: cap it, and say in a comment what happens at the cap. (c) The client is taken from the first address in `X-Forwarded-For`. Caddy on the host is believed to send only the address it saw (confirm it there), but behind any further proxy the first entry is the sender's own claim: take the address Caddy itself attests (the last entry, or a header set with `header_up` in `deploy/caddy/daybyword.com.caddy`, applied with `caddy-apply`), and count an IPv6 client by its /64, so one network cannot use a new address for each request. (d) On SIGINT and SIGTERM, close the database pool (`closeCatalog`, `web/src/lib/server/catalog/read.ts`) if the wrapper can reach it without loading a second copy of the module, for example a process event the hooks listen for; if it cannot, leave it and say why in E62. Production tests for (a) to (c).
+- [ ] **P29.10** The export is written when the reader asks for it. `SettingsView` writes the whole record to the temporary folder each time Settings opens (`.task { exportFile = … }`), whether or not Export is pressed; the file has complete protection, but nothing removes it. Write it when **Export my reading record** is pressed, remove it when the share sheet closes, and have **Delete everything** remove the app's own temporary files (the record, a week's PDF, a calendar file: `Library+Data.swift`, `WeekChecklist.swift`, `CalendarFile.swift`). Unit tests: opening Settings writes no file, and after Delete everything none remain.
+- [ ] **P29.11** Today and Progress on the web arrive without a jolt. (a) Both pages are sent with the empty state ("Choose a plan") and `reading.js` replaces it when the endpoint answers, so a reader with a plan sees the empty card first on every visit; `data-loading` sits on `#today` and nothing uses it. In a browser that holds a record, never show the empty state: show today's kept cards (`dbw.today-ahead`) at once, or the loading words where none are kept, then the answer. A browser with no record sees the empty state as now, without waiting. The check runs before first paint with no inline script (the strict CSP; `theme.js` shows how). (b) `aria-live="polite"` is on the whole of `#today` and `#progress`, so a screen reader is offered everything again after each action. Move the live region to one small status element that says what happened in a sentence from the string table ("Marked Matthew 1–3 read."), keeping P15.4's focus handling. Tour checks for both; P17.1b's listening pass then hears it.
+- [ ] **P29.12** Canonical addresses and link previews, before P18.5. Add `<link rel="canonical">` to every public page (`siteOrigin` and the page's path, never a query such as `?today=`) in `web/src/routes/+layout.svelte`, and a `twitter:card` beside the `og:` tags (`summary_large_image` if `share.image`'s size suits it). Production tests; docs/urls.md updated.
+- [ ] **P29.13** On release day, with P18.5: one quiet line on the home page saying that Day by Word is also an iPhone and iPad app, with what the app adds (reminders, widgets, Siri), as a text link to its App Store page. No badge or image unless the owner supplies one (D19), no banner over the page, no tracking in the link, and nothing before the app is really there. Needs the App Store address from P18.4.
+
+### Part C: two additions, during the beta
+
+- [ ] **P29.14** **Import a reading record.** The app and the web export the same file (`format: day-by-word-journal`, version 1) and neither can read it back, so Export is not yet a backup. A browser may clear a site's storage after a time without a visit (Safari does, for a site not on the Home Screen), and a reader moving between the web and the app, or to a new browser, starts again. Until accounts (Phase 14) this is the only way to carry a record, and P14.4's joining of histories will reuse it.
+  - [ ] **P29.14a** The rules first, in docs/engine.md ("Importing a record"), with cases in `tests/fixtures/` passed by both runtimes (E33): what a valid file is (the format and version, every event's wire form and id, a size limit); merging by event id (an event already held is left as it is; the same id with different contents is refused); events for a plan or plan version this catalog does not hold (decide: refuse the file, or leave those plans out and say so; never drop anything silently); what the fold makes of the merged journal (an event that then means nothing is inert, as the engine already defines, and is kept); and the preview's facts (plans added, marks added, events already held, anything left out). An import never deletes or rewrites an event. Hostile and messy files are among the cases.
+  - [ ] **P29.14b** The app: **Import a reading record** in Settings beside Export, through the system's file picker, the preview shown and confirmed before anything is written, in one transaction, with reminders rescheduled and widgets reloaded after. No network. A UI test: export, Delete everything, import, and Today is as it was; importing the same file again adds nothing.
+  - [ ] **P29.14c** The web: the same, in Settings under "Your data". A compute endpoint checks the file with the engine, as every other action is checked (E52), and keeps nothing; the browser adds the answered events to IndexedDB. Check the privacy policy's wording and `storage.ts` still cover it ([OWNER] approval if the policy's text changes), and decide, with a recorded reason, whether to ask the browser to keep the site's storage (`navigator.storage.persist()`) when a plan is started. The tour: export, then import into a fresh profile; and a file from the app imports on the web and the reverse (a fixture of each).
+- [ ] **P29.15** **Change a plan's schedule without starting over.** The journal's `changed` event already carries reading days, the behavior, the finish date's basis and limit, and a start (`JournalEvent.Changed`, docs/engine.md), both History views already show such changes, and this file's rules say "changes to reading days never delete history"; but the only editor is the reminder's time (`RemindersSection`), so a reader who finds they want weekdays only, or no longer wants a finish date, must stop the plan and begin again.
+  - [ ] **P29.15a** Check that the specification covers each change a reader may make from today on: reading days; between *Continue at my pace* and *Work toward a finish date* where the plan permits both; a finish date and its limit, with the workload shown before it is accepted and a later date offered, as when starting; and a start date only while the plan has not begun. Add the missing cases in both runtimes, and say what a calendar plan may change.
+  - [ ] **P29.15b** The app: **Change schedule** on the plan's History, where pause and stop are (E57), reusing the start sheet's controls, with the effect previewed before it is applied.
+  - [ ] **P29.15c** The web: the same, with a `change` action in `/api/v1/events` and its preview from `/api/v1/preview`. UI and tour tests on both; docs/product.md updated.
+
+*Checked and left out (agent, 2026-11-30):* the review's suggestion to put the shared journal in SQLite's WAL mode. Every connection already waits two seconds for the other process's lock (`Database.swift`, `sqlite3_busy_timeout`), each write is one small insert, and WAL in an App Group container adds `-wal` and `-shm` files to move, delete and protect, and a lock that can be held across suspension. Revisit only if a test shows a widget's mark failing as busy.
+
+*After 1.0:* the review's largest recommendation, working out the web's Today in the browser so that a reader's record never leaves it, is Phase 30 in [docs/roadmap.md](docs/roadmap.md).
+
 ## Phase 18: Version 1.0 launch
+
+Phase 29, above, comes first: its Part A before P18.3's readers are invited, and Parts A and B before P18.4.
 
 - [x] **P18.1** The rights audit: generate `docs/rights-audit.md` from `catalog/SOURCES.md`, with every served plan `cleared` for the territories it reaches (D16).
   - *Result (agent, 2026-11-22):* `scripts/rights-audit.swift` writes `docs/rights-audit.md` (`make rights-audit`) from the plan files and SOURCES.md: each served plan with its review, source, status and territories; each source with its status, use, basis, credit and territories; and a verdict. `make check` (through `check-catalog`) fails if the file is stale or anything served or cleared is not cleared everywhere. Today: the eight plans are Day by Word's own (`daybyword-original`, cleared everywhere), and the KJV counts, the WEB word counts and STEP Bible's tables are cleared everywhere, so the US storefront and the web are covered.
@@ -572,9 +614,10 @@ Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md).
 
 ## After 1.0
 
-Phases 6 and 14, the work D39 moved out of the 1.0 path (Phase 28), and
-Phases 19–27 are in [docs/roadmap.md](docs/roadmap.md). Sessions read it
-only when Phase 18 is finished or an item points there.
+Phases 6 and 14, the work D39 moved out of the 1.0 path (Phase 28),
+Phases 19–27, and Phase 30 (the web's engine in the browser, D43) are in
+[docs/roadmap.md](docs/roadmap.md). Sessions read it only when Phase 18 is
+finished or an item points there.
 
 ---
 
@@ -582,26 +625,22 @@ only when Phase 18 is finished or an item points there.
 
 *Replaced each session; keep under 25 lines. History lives in Git.*
 
-- **2026-11-22, sixth session:** ran `make check-full` on 44d807c,
-  deployed it, and archived build 155. No BUILD.md item was open that an
-  agent can do: the rest wait on the owner or on release day (P18.3–P18.8).
-- **check-full on 44d807c:** check, audit-web, the engine cases in
-  Firefox, the web tour in Firefox (700 checks) and Chrome (1041), every
-  app UI test (the accessibility audit with its tab-bar exemption,
-  CriticalFlow, Launch, Tour) and Linux all passed. **Not run: the Safari
-  tour.** safaridriver timed out at "Request creation of a new automation
-  session" five times (Safari first hung at launch and was restarted; no
-  prompt showed) under a load average of 60–430. Web changes since Safari
-  last passed (7962e87) are ~160 lines, passing in Firefox and Chrome.
-  Rerun it (`DBW_WEBDRIVER=safari`) when the Mac is quiet.
-- **Deployed:** daybyword.com serves 44d807c; the candidate, live port,
-  public check and neighbours all passed; the unit runs
-  `BODY_SIZE_LIMIT=4M`.
-- **TestFlight:** build 155 (44d807c) uploaded after the owner signed
-  Xcode in again (the first two uploads failed: "Failed to Use Accounts",
-  now in docs/release.md). Not yet seen processed or on a device.
-- **Waiting on the owner:** P17.9 (a week of reminders
-  on a device), P17.1b (listening with VoiceOver), P12.2b, P12.6b,
-  P15.1b, and P18.3 (start the beta). P18.4 needs the owner's go-ahead.
-  Also open: should the privacy policy mention the POST limit's
-  in-memory salted hash (a minute, never logged)?
+- **2026-11-30:** a planning session; no code changed. The owner asked
+  that a code review's findings be checked and added here: Phase 29 (15
+  items, D43), and Phase 30 in docs/roadmap.md for after 1.0. Each finding
+  was read against the code. Three are worse than the review said (P29.2
+  also skips a day in spring; P29.5 (d), a refused mark blocks the offline
+  queue for good; P29.1 also crashes on a clock set back). One was left
+  out (WAL; the note under Phase 29 says why).
+- **Next:** P29.1 to P29.7 need no one but an agent; P29.8 needs the
+  owner's approval of one sentence. Nothing in Phase 29 is built yet, so
+  build 155 and the live site still have these bugs.
+- **Still true from 2026-11-22:** daybyword.com serves 44d807c and
+  TestFlight has build 155 from it (not yet seen processed or on a
+  device). `make check-full` passed on 44d807c except the Safari tour,
+  which was not run (safaridriver timed out under load): rerun it with
+  `DBW_WEBDRIVER=safari` when the Mac is quiet.
+- **Not run this session:** `make check-full`; only documents changed.
+- **Waiting on the owner:** P17.9 (a week of reminders on a device),
+  P17.1b (listening with VoiceOver), P12.2b, P12.6b, P15.1b, P18.3 (start
+  the beta), and P29.8's approval. P18.4 needs the owner's go-ahead.
