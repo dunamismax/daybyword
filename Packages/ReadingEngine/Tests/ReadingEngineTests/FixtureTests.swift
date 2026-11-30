@@ -1164,3 +1164,49 @@ struct ChoosingOutput: Codable, Equatable, Sendable {
             })
     }
 }
+
+// MARK: Importing a record
+
+struct ImportInput: Codable, Sendable {
+    var text: String
+    var held: [JSONValue]
+    /// A smaller byte limit, for a test.
+    var limit: Int?
+}
+
+struct ImportOutput: Codable, Equatable, Sendable {
+    struct Started: Codable, Equatable, Sendable {
+        var enrollment: String
+        var plan: String
+        var version: Int
+    }
+
+    /// The new events' ids, in journal order.
+    var added: [String]?
+    var held: Int?
+    var plans: [Started]?
+    var unknown: [Started]?
+    var marks: Int?
+    var inert: Int?
+    var error: String?
+    var message: String?
+}
+
+@Test func importingARecordMatchesItsFixture() throws {
+    try checkFixture("import") { (input: ImportInput, plans: [PlanVersion]) -> ImportOutput in
+        let held = try JournalEvent.events(wire: input.held)
+        let result: RecordImport
+        do throws(RecordImportError) {
+            result = try RecordImport(
+                text: input.text, held: held, plans: plans, byteLimit: input.limit ?? RecordImport.byteLimit)
+        } catch {
+            return ImportOutput(error: error.kind, message: error.description)
+        }
+        let started = { (plan: RecordImport.Started) in
+            ImportOutput.Started(enrollment: plan.enrollment.rawValue, plan: plan.plan.rawValue, version: plan.version)
+        }
+        return ImportOutput(
+            added: result.added.map(\.id.rawValue), held: result.held, plans: result.plans.map(started),
+            unknown: result.unknown.map(started), marks: result.marks, inert: result.inert)
+    }
+}

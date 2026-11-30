@@ -17,11 +17,11 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0 under way: daybyword.com serves 597cb93 (2026-11-30), without Part B's web fixes; TestFlight build 155 (0.1.0, 44d807c), without Phase 29's app fixes. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5. Phase 29 (D43): 12 of 15: Parts A and B are done but for P29.13 (release day). |
-| **Next item** | **A deploy and a TestFlight build**, so readers have Phase 29's fixes: `make check-full` first (Safari's tour on a quiet Mac), then `make deploy`, `make archive` and `make testflight` (docs/release.md). Then Part C during the beta: **P29.14** (import a reading record; P29.14a, the rules and cases, first) and P29.15 (change a plan's schedule). **P18.3**, the beta, which the owner starts (D36); P18.4 with the owner's go-ahead; P18.5, P18.7 and P29.13 on release day. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b, P17.9 |
+| **Phase** | M3 Version 1.0 under way: daybyword.com serves 8a7c88d (2026-11-30), with Parts A and B; TestFlight build 155 (0.1.0, 44d807c), without Phase 29's app fixes. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5. Phase 29 (D43): 12 of 15: Parts A and B are done but for P29.13 (release day); in Part C, P29.14a is done. |
+| **Next item** | **A TestFlight build**, so beta readers have P29.1 to P29.3 and P29.10 (`make archive`, `make testflight`, docs/release.md). Then Part C during the beta: **P29.14b** (Import in the app's Settings), P29.14c (on the web), and P29.15 (change a plan's schedule). **P18.3**, the beta, which the owner starts (D36); P18.4 with the owner's go-ahead; P18.5, P18.7 and P29.13 on release day. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b, P17.9 |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it (D38's letters come with their plans, after 1.0) |
 | **Waiting on the owner** | **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download. **P18.3**: start the beta |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 597cb93 (deployed 2026-11-30): Part A's web fixes. Not yet live: P29.9 (the POST limit hardened), P29.11 (Today and Progress without a jolt), P29.12 (canonical links). TestFlight has build 155, without P29.1 to P29.3 and P29.10. |
+| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 8a7c88d (deployed 2026-11-30): Phase 29's web fixes, Parts A and B. TestFlight has build 155, without P29.1 to P29.3 and P29.10. |
 | **Last updated** | 2026-11-30 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
@@ -598,7 +598,8 @@ Added 2026-11-30 (D43) from a code review of the whole repository. Every finding
 ### Part C: two additions, during the beta
 
 - [ ] **P29.14** **Import a reading record.** The app and the web export the same file (`format: day-by-word-journal`, version 1) and neither can read it back, so Export is not yet a backup. A browser may clear a site's storage after a time without a visit (Safari does, for a site not on the Home Screen), and a reader moving between the web and the app, or to a new browser, starts again. Until accounts (Phase 14) this is the only way to carry a record, and P14.4's joining of histories will reuse it.
-  - [ ] **P29.14a** The rules first, in docs/engine.md ("Importing a record"), with cases in `tests/fixtures/` passed by both runtimes (E33): what a valid file is (the format and version, every event's wire form and id, a size limit); merging by event id (an event already held is left as it is; the same id with different contents is refused); events for a plan or plan version this catalog does not hold (decide: refuse the file, or leave those plans out and say so; never drop anything silently); what the fold makes of the merged journal (an event that then means nothing is inert, as the engine already defines, and is kept); and the preview's facts (plans added, marks added, events already held, anything left out). An import never deletes or rewrites an event. Hostile and messy files are among the cases.
+  - [x] **P29.14a** The rules first, in docs/engine.md ("Importing a record"), with cases in `tests/fixtures/` passed by both runtimes (E33): what a valid file is (the format and version, every event's wire form and id, a size limit); merging by event id (an event already held is left as it is; the same id with different contents is refused); events for a plan or plan version this catalog does not hold (decide: refuse the file, or leave those plans out and say so; never drop anything silently); what the fold makes of the merged journal (an event that then means nothing is inert, as the engine already defines, and is kept); and the preview's facts (plans added, marks added, events already held, anything left out). An import never deletes or rewrites an event. Hostile and messy files are among the cases.
+    - *Result (agent, 2026-11-30):* docs/engine.md "Importing a record": a 4 MiB limit (`tooLarge`), one leading BOM ignored, then `malformedFile`, `notARecord`, `newerVersion`, `malformedEvent` (counting the file's events) and `conflictingEvent` (same id, any field different, against the journal or within the file); the preview gives the added ids, how many are held, the plans started, those this catalog lacks (`unknown`: kept inert and named, E65), active marks added and inert events added. 39 cases in `tests/fixtures/import.json` (not JSON, a list, versions as text and 0, a 65-character device, a path for an id, markup, the byte limit) pass in Swift (`RecordImport`) and TypeScript (`importRecord`), and a property test re-imports every journal case split anywhere. No interface yet: P29.14b and P29.14c.
   - [ ] **P29.14b** The app: **Import a reading record** in Settings beside Export, through the system's file picker, the preview shown and confirmed before anything is written, in one transaction, with reminders rescheduled and widgets reloaded after. No network. A UI test: export, Delete everything, import, and Today is as it was; importing the same file again adds nothing.
   - [ ] **P29.14c** The web: the same, in Settings under "Your data". A compute endpoint checks the file with the engine, as every other action is checked (E52), and keeps nothing; the browser adds the answered events to IndexedDB. Check the privacy policy's wording and `storage.ts` still cover it ([OWNER] approval if the policy's text changes), and decide, with a recorded reason, whether to ask the browser to keep the site's storage (`navigator.storage.persist()`) when a plan is started. The tour: export, then import into a fresh profile; and a file from the app imports on the web and the reverse (a fixture of each).
 - [ ] **P29.15** **Change a plan's schedule without starting over.** The journal's `changed` event already carries reading days, the behavior, the finish date's basis and limit, and a start (`JournalEvent.Changed`, docs/engine.md), both History views already show such changes, and this file's rules say "changes to reading days never delete history"; but the only editor is the reminder's time (`RemindersSection`), so a reader who finds they want weekdays only, or no longer wants a finish date, must stop the plan and begin again.
@@ -641,20 +642,22 @@ finished or an item points there.
 *Replaced each session; keep under 25 lines. History lives in Git.*
 
 - **2026-11-30 (second session):** Phase 29's Part B done but for P29.13
-  (release day): P29.7 (the CI run passed on every job), P29.9 (the POST
-  limit hardened; E62's addendum), P29.10 (the export written on request,
-  removed after), P29.11 (no empty-state flash; one status line instead of
-  live views), P29.12 (canonical links, `twitter:card`).
-- **Checks:** `make check`, the app's unit tests (the new Settings test
-  fails against the old code), the Export UI test, and the web tour in
-  Firefox (706) and Chrome (1047). **Not run:** Safari's tour and
-  `make check-full`: the Mac's load was over 200 from other work. Run
-  `make check-full` on a quiet Mac before the next deploy.
-- **Not deployed, no new TestFlight build:** the web's Part B fixes and the
-  app's P29.1 to P29.3 and P29.10 reach readers only with `make deploy` and
-  `make testflight`.
+  (release day): P29.7 (the CI run passed on every job), P29.9 (E62's
+  addendum), P29.10, P29.11, P29.12. In Part C, P29.14a: the import rules,
+  39 shared cases in both runtimes and E65; no interface yet.
+- **Checks:** `make check-full` passed on fc3c964, Safari's tour on a rerun
+  once the load fell (676 checks; with the load near 100 it stopped at a
+  different step each run, and so did the previous commit in a scratch
+  copy). Every commit since passed `make check`.
+- **Deployed:** 8a7c88d serves daybyword.com; the candidate, the live port,
+  the public check and the other sites all passed. fc3c964's first
+  candidate was refused by `check-live.sh`, which counted the new canonical
+  link as loading from another host; fixed in 8a7c88d (no harm: the old
+  release kept serving).
 - **Found in passing:** the health check (`/up`) keeps its own database
-  pool; the shutdown hook closes it with the catalog's.
-- **Next:** the deploy and TestFlight build, then Part C (P29.14a first).
+  pool; the shutdown hook now closes it with the catalog's.
+- **Not done:** a TestFlight build with P29.1 to P29.3 and P29.10.
+- **Next:** P29.14b (Import in the app's Settings, through `RecordImport`),
+  then P29.14c (the web: a compute endpoint calling `importRecord`).
 - **Waiting on the owner:** P17.9, P17.1b, P12.2b, P12.6b, P15.1b, and
   P18.3 (start the beta). P18.4 needs the go-ahead.

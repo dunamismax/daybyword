@@ -145,3 +145,43 @@ private struct Summary: Equatable {
     #expect(second.positions[4] == 5)
     #expect(second.positions[12] == nil)
 }
+
+/// A reading record as the app and the web export it.
+private func record(_ events: [JournalEvent]) throws -> String {
+    let file = JSONValue.object([
+        "format": .string("day-by-word-journal"), "version": .number(1),
+        "exported": .string("2027-03-05T08:00:00Z"), "events": .array(events.map(\.wire)),
+    ])
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+    return String(decoding: try encoder.encode(file), as: UTF8.self)
+}
+
+/// Importing (docs/engine.md, "Importing a record"): for every journal case,
+/// a journal split anywhere into what is held and a record of the rest
+/// imports to the journal itself; importing it again adds nothing; and an
+/// import never removes or changes a held event.
+@Test func importingARecordEndsInTheWholeJournal() throws {
+    let (plans, cases) = try loadJournalCases()
+    var shuffler = Shuffler(state: 2028)
+    var imported = 0
+    for testCase in cases {
+        guard let events = try? JournalEvent.events(wire: testCase.input.events),
+            let journal = try? Journal(events: events, plans: plans)
+        else { continue }
+        imported += 1
+        let expected = Summary(journal)
+        let shuffled = events.shuffled(using: &shuffler)
+        for cut in [0, shuffled.count / 2, shuffled.count] {
+            let held = Array(shuffled[..<cut])
+            let text = try record(Array(shuffled[cut...]))
+            let first = try RecordImport(text: text, held: held, plans: plans)
+            #expect(Summary(first.journal) == expected, "\(testCase.name), cut at \(cut)")
+            #expect(Set(held).isSubset(of: Set(first.journal.events)), "\(testCase.name)")
+            let again = try RecordImport(text: text, held: held + first.added, plans: plans)
+            #expect(again.added.isEmpty, "\(testCase.name), imported twice")
+            #expect(Summary(again.journal) == expected, "\(testCase.name), imported twice")
+        }
+    }
+    #expect(imported >= 30)
+}

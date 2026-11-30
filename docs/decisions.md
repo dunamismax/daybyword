@@ -1820,3 +1820,26 @@ the app corrects the reminders when it next comes forward, as before.
 Siri's and Shortcuts' mark needed no change: it runs in the app, on the
 app's library.
 
+
+### E65. Importing a record keeps the plans this catalog does not have
+
+*2026-11-30, agent (P29.14a).* A reading record can hold an enrollment in
+a plan version this catalog lacks: a file from a newer app or web, or a
+plan withdrawn. P29.14a asked to choose between refusing the file and
+leaving those plans out with a word to the reader. Neither: the import
+**keeps their events**, which the fold already makes inert
+(`unknownPlan`, and `noEnrollment` for the enrollment's other events),
+and the preview names each such plan (`unknown`) so the interface can say
+it is not shown here.
+
+**Why:** refusing the file would let one plan a reader cannot see block
+all the others; leaving events out would break the journal's promise
+that nothing is removed except at the reader's request, and a record
+exported again from this device would lose them for good. Kept inert,
+they cost nothing, do nothing, travel on in the next export, and come to
+life if a later catalog has that version. The rules and the 39 cases are
+in docs/engine.md ("Importing a record") and `tests/fixtures/import.json`,
+passed by `RecordImport` (Swift) and `importRecord` (TypeScript); a
+property test splits every journal case into what is held and a record
+of the rest and finds the whole journal again, with nothing added on a
+second import.

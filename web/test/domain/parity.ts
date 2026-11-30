@@ -24,6 +24,10 @@ import {
   comingDays,
   eventIDMilliseconds,
   foldJournal,
+  importRecord,
+  parseJournalEvent,
+  RecordImportError,
+  type StartedPlan,
   isEventID,
   JournalError,
   makeEventID,
@@ -127,6 +131,7 @@ export const domainFixtures = [
   "ahead",
   "bible-links",
   "recommendations",
+  "import",
 ] as const;
 export type DomainFixture = (typeof domainFixtures)[number];
 
@@ -354,6 +359,33 @@ export function computers(resources: Resources): Record<DomainFixture, Compute> 
       }
       const id = makeEventID(input.milliseconds as number, input.random as number[]);
       return id === undefined ? {} : { id, milliseconds: eventIDMilliseconds(id) };
+    },
+
+    import: (
+      input: { text: string; held: unknown[]; limit?: number },
+      plans: readonly PlanVersion[],
+    ) => {
+      const held = input.held.map((event, index) => parseJournalEvent(event, index + 1));
+      try {
+        const result = importRecord(input.text, held, plans, input.limit);
+        const started = (plan: StartedPlan) => ({
+          enrollment: plan.enrollment,
+          plan: plan.plan,
+          version: plan.version,
+        });
+        return {
+          added: result.added.map((event) => event.id),
+          held: result.held,
+          inert: result.inert,
+          marks: result.marks,
+          plans: result.plans.map(started),
+          unknown: result.unknown.map(started),
+        };
+      } catch (error) {
+        if (error instanceof RecordImportError)
+          return { error: error.kind, message: error.message };
+        throw error;
+      }
     },
 
     journal: (input: { events: unknown[]; on?: string[] }, plans: readonly PlanVersion[]) => {

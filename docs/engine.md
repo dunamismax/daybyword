@@ -668,6 +668,76 @@ Pausing ("This plan is paused.") stops reminders, the welcome and the
 streak for the paused days, and nothing else; the reader can still read
 and mark.
 
+## Importing a record
+
+The app and the web export the same file, a **reading record**: a JSON
+object with `format` `"day-by-word-journal"`, `version` 1, `exported` (the
+instant it was written; never read) and `events`, every event in its wire
+form. Importing one adds the events it holds that the journal does not,
+so a record moves between browsers, devices and the app (BUILD.md
+P29.14). An import **never deletes or rewrites an event**: the journal
+afterwards is the one before it plus the file's new events, folded as
+always.
+
+The engine is given the file's text, the journal held now and the plan
+versions it knows, and either refuses the file or answers with what the
+import would do. Nothing is written until the reader confirms that
+answer, and then the client keeps exactly the events it lists.
+
+**Checks, in this order; the first that fails refuses the whole file:**
+
+1. **Size.** At most 4,194,304 bytes of UTF-8 (4 MiB), else `tooLarge`.
+   A test may give a smaller limit.
+2. One leading byte-order mark (U+FEFF) is ignored. The rest must be JSON
+   whose top level is an object, else `malformedFile`.
+3. `format` must be `"day-by-word-journal"`, else `notARecord` (missing,
+   another string, or not a string).
+4. `version` must be a whole number from 1. Above 1 is `newerVersion` (a
+   later Day by Word wrote it); anything else is `malformedFile`.
+5. `events` must be a list, else `malformedFile`. An empty list is a
+   record with nothing in it.
+6. Every event is read as the journal reads one ("The journal"), in the
+   file's order: the first that is not well formed refuses the file with
+   `malformedEvent`, its message counting the file's events from 1.
+7. **Merging by id.** An event whose id the journal already holds is
+   *held*: it must be the same event in every field (`at`, `zone` and
+   `device` too), or the file is refused with `conflictingEvent`. Two
+   events in the file under one id are one event when they are the same,
+   and `conflictingEvent` when they differ. The message names the lowest
+   such id.
+
+Other top-level fields, and `exported`, are ignored. Errors are `kind` and
+`message` as everywhere on the wire; readers see the interface's words,
+keyed by kind.
+
+**What the import would do** (the preview), from the journal held plus
+the file's new events, folded against the plan versions given:
+
+- `added`: the new events' ids, in journal order, each once;
+- `held`: how many of the file's distinct events the journal already has;
+- `plans`: the enrollments the file starts that this catalog can follow
+  (each added `enrolled` event that is not inert): enrollment, plan and
+  version, in journal order;
+- `unknown`: the enrollments the file starts for a plan version this
+  catalog does not have (`enrolled` inert as `unknownPlan`): enrollment,
+  plan and version. **They are kept, not dropped**: their events are
+  inert, as the fold makes them, and come to life if a later catalog has
+  that version; the interface says such a plan is not shown here, so
+  nothing is left out silently, and exporting again carries them on;
+- `marks`: how many added marking events (`completed`, `partlyCompleted`,
+  `skipped`) are active after the merge;
+- `inert`: how many added events are inert after the merge, for whatever
+  reason the fold gives (an event of an enrollment neither the file nor
+  the journal starts is `noEnrollment`, and kept).
+
+The fold is the same in any arrival order, so importing a file and then
+the journal it came from, or the reverse, ends in the same state; and
+importing a file twice adds nothing the second time.
+
+*App convention:* the limit is the web's request limit (E62), so a file
+that one runtime takes the other can be sent. A record of 4 MiB is about
+ten thousand events in the exported, indented form.
+
 ## Progress
 
 Records describe activity. They do not measure faithfulness, maturity or

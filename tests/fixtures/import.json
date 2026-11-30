@@ -1,0 +1,984 @@
+{
+  "about" : "Importing a reading record (docs/engine.md, \"Importing a record\"): the file's text (and, for a test, a smaller byte limit) against the journal held now, folded with this file's invented plans. The output is the file's refusal (kind and message), or what the import would add: the new events' ids in journal order, how many of the file's events are already held, the plans it starts that this catalog has and those it does not, and how many added marks are active and added events inert after the merge.",
+  "cases" : [
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 2,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-02\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0003-7000-8000-000000000003\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a record into an empty journal: one plan and two marks",
+      "output" : {
+        "added" : [
+          "0195a7c2-0001-7000-8000-000000000001",
+          "0195a7c2-0002-7000-8000-000000000002",
+          "0195a7c2-0003-7000-8000-000000000003"
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 2,
+        "plans" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "plan" : "invented-ten",
+            "version" : 1
+          }
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 2,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-02",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0003-7000-8000-000000000003",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 2,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-02\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0003-7000-8000-000000000003\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "the same record again adds nothing",
+      "output" : {
+        "added" : [
+
+        ],
+        "held" : 3,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 2,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-02\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0003-7000-8000-000000000003\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a record that overlaps the journal adds only what is new",
+      "output" : {
+        "added" : [
+          "0195a7c2-0003-7000-8000-000000000003"
+        ],
+        "held" : 2,
+        "inert" : 0,
+        "marks" : 1,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 2,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-02",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0003-7000-8000-000000000003",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          },
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 2,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-02\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0003-7000-8000-000000000003\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "the journal's own events in another order are all held",
+      "output" : {
+        "added" : [
+
+        ],
+        "held" : 3,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 2,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-02",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0003-7000-8000-000000000003",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a record that is a part of the journal adds nothing",
+      "output" : {
+        "added" : [
+
+        ],
+        "held" : 1,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-03\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event held under the same id with another date refuses the file",
+      "output" : {
+        "error" : "conflictingEvent",
+        "message" : "two different events have the id 0195a7c2-0002-7000-8000-000000000002"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"tablet\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event held under the same id from another device refuses the file",
+      "output" : {
+        "error" : "conflictingEvent",
+        "message" : "two different events have the id 0195a7c2-0002-7000-8000-000000000002"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-03\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "two different events under one id in the file refuse it",
+      "output" : {
+        "error" : "conflictingEvent",
+        "message" : "two different events have the id 0195a7c2-0002-7000-8000-000000000002"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "the same event twice in the file is one event",
+      "output" : {
+        "added" : [
+          "0195a7c2-0001-7000-8000-000000000001",
+          "0195a7c2-0002-7000-8000-000000000002"
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 1,
+        "plans" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "plan" : "invented-ten",
+            "version" : 1
+          }
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000b\",\n      \"id\": \"0195a7c2-0004-7000-8000-000000000004\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"not-in-this-catalog\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000b\",\n      \"id\": \"0195a7c2-0005-7000-8000-000000000005\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a plan this catalog does not have is kept, inert, and named",
+      "output" : {
+        "added" : [
+          "0195a7c2-0001-7000-8000-000000000001",
+          "0195a7c2-0002-7000-8000-000000000002",
+          "0195a7c2-0004-7000-8000-000000000004",
+          "0195a7c2-0005-7000-8000-000000000005"
+        ],
+        "held" : 0,
+        "inert" : 2,
+        "marks" : 1,
+        "plans" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "plan" : "invented-ten",
+            "version" : 1
+          }
+        ],
+        "unknown" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000b",
+            "plan" : "not-in-this-catalog",
+            "version" : 1
+          }
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000b\",\n      \"id\": \"0195a7c2-0006-7000-8000-000000000006\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 9,\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a plan version this catalog does not have is kept and named",
+      "output" : {
+        "added" : [
+          "0195a7c2-0006-7000-8000-000000000006"
+        ],
+        "held" : 0,
+        "inert" : 1,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000b",
+            "plan" : "invented-ten",
+            "version" : 9
+          }
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000b\",\n      \"id\": \"0195a7c2-0007-7000-8000-000000000007\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a mark for an enrollment neither starts is kept, inert",
+      "output" : {
+        "added" : [
+          "0195a7c2-0007-7000-8000-000000000007"
+        ],
+        "held" : 0,
+        "inert" : 1,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+          {
+            "at" : "2027-03-01T12:00:00Z",
+            "behavior" : "pace",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0001-7000-8000-000000000001",
+            "kind" : "enrolled",
+            "plan" : "invented-ten",
+            "readingDays" : [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start" : "2027-03-01",
+            "version" : 1,
+            "zone" : "America/Chicago"
+          },
+          {
+            "assignment" : 1,
+            "at" : "2027-03-01T12:00:00Z",
+            "date" : "2027-03-01",
+            "device" : "phone",
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "id" : "0195a7c2-0002-7000-8000-000000000002",
+            "kind" : "completed",
+            "zone" : "America/Chicago"
+          }
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0008-7000-8000-000000000008\",\n      \"kind\": \"undone\",\n      \"target\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an undo of a held mark takes it back",
+      "output" : {
+        "added" : [
+          "0195a7c2-0008-7000-8000-000000000008"
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a record with no events",
+      "output" : {
+        "added" : [
+
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [{\"at\": \"2027-03-01T12:00:00Z\", \"device\": \"phone\", \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\", \"id\": \"0195a7c2-0001-7000-8000-000000000001\", \"kind\": \"enrolled\", \"zone\": \"America/Chicago\", \"plan\": \"invented-ten\", \"version\": 1, \"behavior\": \"pace\", \"start\": \"2027-03-01\", \"readingDays\": [1, 2, 3, 4, 5]}], \"format\": \"day-by-word-journal\", \"version\": 1, \"note\": \"kept by hand\"}"
+      },
+      "name" : "extra fields and no exported instant are ignored",
+      "output" : {
+        "added" : [
+          "0195a7c2-0001-7000-8000-000000000001"
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "plan" : "invented-ten",
+            "version" : 1
+          }
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "﻿{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a byte-order mark before the record is ignored",
+      "output" : {
+        "added" : [
+          "0195a7c2-0001-7000-8000-000000000001"
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "plan" : "invented-ten",
+            "version" : 1
+          }
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"format\": \"day-by-word-journal\", "
+      },
+      "name" : "not JSON",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file is not a JSON object"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : ""
+      },
+      "name" : "an empty file",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file is not a JSON object"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "[{\"at\": \"2027-03-01T12:00:00Z\", \"device\": \"phone\", \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\", \"id\": \"0195a7c2-0001-7000-8000-000000000001\", \"kind\": \"enrolled\", \"zone\": \"America/Chicago\", \"plan\": \"invented-ten\", \"version\": 1, \"behavior\": \"pace\", \"start\": \"2027-03-01\", \"readingDays\": [1, 2, 3, 4, 5]}]"
+      },
+      "name" : "a list, not an object",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file is not a JSON object"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "\"day-by-word-journal\""
+      },
+      "name" : "a JSON string",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file is not a JSON object"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"version\": 1}"
+      },
+      "name" : "no format",
+      "output" : {
+        "error" : "notARecord",
+        "message" : "the file is not a Day by Word reading record"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": \"some-other-app\", \"version\": 1}"
+      },
+      "name" : "another format",
+      "output" : {
+        "error" : "notARecord",
+        "message" : "the file is not a Day by Word reading record"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": 1, \"version\": 1}"
+      },
+      "name" : "a format that is not a string",
+      "output" : {
+        "error" : "notARecord",
+        "message" : "the file is not a Day by Word reading record"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": \"day-by-word-journal\", \"version\": 2}"
+      },
+      "name" : "a later version",
+      "output" : {
+        "error" : "newerVersion",
+        "message" : "the file is version 2, and this version reads version 1"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": \"day-by-word-journal\", \"version\": \"1\"}"
+      },
+      "name" : "a version as text",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file's \"version\" is not a whole number from 1"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": \"day-by-word-journal\", \"version\": 1.5}"
+      },
+      "name" : "a version that is not whole",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file's \"version\" is not a whole number from 1"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": \"day-by-word-journal\", \"version\": 0}"
+      },
+      "name" : "version 0",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file's \"version\" is not a whole number from 1"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [], \"format\": \"day-by-word-journal\"}"
+      },
+      "name" : "no version",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file's \"version\" is not a whole number from 1"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"format\": \"day-by-word-journal\", \"version\": 1}"
+      },
+      "name" : "no events",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file has no \"events\" list"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": {\"0\": {\"at\": \"2027-03-01T12:00:00Z\", \"device\": \"phone\", \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\", \"id\": \"0195a7c2-0001-7000-8000-000000000001\", \"kind\": \"enrolled\", \"zone\": \"America/Chicago\", \"plan\": \"invented-ten\", \"version\": 1, \"behavior\": \"pace\", \"start\": \"2027-03-01\", \"readingDays\": [1, 2, 3, 4, 5]}}, \"format\": \"day-by-word-journal\", \"version\": 1}"
+      },
+      "name" : "events that are not a list",
+      "output" : {
+        "error" : "malformedFile",
+        "message" : "the file has no \"events\" list"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event with no date names the file's event",
+      "output" : {
+        "error" : "malformedEvent",
+        "message" : "event 2 has no \"date\""
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    \"completed\"\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event that is not an object",
+      "output" : {
+        "error" : "malformedEvent",
+        "message" : "event 2 is not an object"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event with a device name too long",
+      "output" : {
+        "error" : "malformedEvent",
+        "message" : "event 1's \"device\" is not a name of 1 to 64 characters"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"deleted\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event of a kind this version does not know",
+      "output" : {
+        "error" : "malformedEvent",
+        "message" : "event 1's \"kind\" is not a kind this version knows"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"../../etc/passwd\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "an event whose id is not a UUIDv7",
+      "output" : {
+        "error" : "malformedEvent",
+        "message" : "event 1's \"id\" is not a UUIDv7 id"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\n  \"events\": [\n    {\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"behavior\": \"pace\",\n      \"device\": \"phone\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0001-7000-8000-000000000001\",\n      \"kind\": \"enrolled\",\n      \"plan\": \"invented-ten\",\n      \"readingDays\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ],\n      \"start\": \"2027-03-01\",\n      \"version\": 1,\n      \"zone\": \"America/Chicago\"\n    },\n    {\n      \"assignment\": 1,\n      \"at\": \"2027-03-01T12:00:00Z\",\n      \"date\": \"2027-03-01\",\n      \"device\": \"<script>alert(1)</script>\",\n      \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\",\n      \"id\": \"0195a7c2-0002-7000-8000-000000000002\",\n      \"kind\": \"completed\",\n      \"zone\": \"America/Chicago\"\n    }\n  ],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "markup in a device name is only text",
+      "output" : {
+        "added" : [
+          "0195a7c2-0001-7000-8000-000000000001",
+          "0195a7c2-0002-7000-8000-000000000002"
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 1,
+        "plans" : [
+          {
+            "enrollment" : "0195a7c1-0000-7000-8000-00000000000a",
+            "plan" : "invented-ten",
+            "version" : 1
+          }
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "limit" : 107,
+        "text" : "{\n  \"events\": [],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a file at the limit is read",
+      "output" : {
+        "added" : [
+
+        ],
+        "held" : 0,
+        "inert" : 0,
+        "marks" : 0,
+        "plans" : [
+
+        ],
+        "unknown" : [
+
+        ]
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "limit" : 106,
+        "text" : "{\n  \"events\": [],\n  \"exported\": \"2027-03-05T08:00:00Z\",\n  \"format\": \"day-by-word-journal\",\n  \"version\": 1\n}"
+      },
+      "name" : "a file a byte over the limit is refused",
+      "output" : {
+        "error" : "tooLarge",
+        "message" : "the file is larger than 106 bytes"
+      }
+    },
+    {
+      "input" : {
+        "held" : [
+
+        ],
+        "text" : "{\"events\": [{\"at\": \"2027-03-01T12:00:00Z\", \"device\": \"phone\", \"enrollment\": \"0195a7c1-0000-7000-8000-00000000000a\", \"id\": \"0195a7c2-0002-7000-8000-000000000002\", \"kind\": \"completed\", \"zone\": \"America/Chicago\", \"assignment\": 1}], \"format\": \"another\"}"
+      },
+      "name" : "a malformed event after a malformed file part: the first check wins",
+      "output" : {
+        "error" : "notARecord",
+        "message" : "the file is not a Day by Word reading record"
+      }
+    }
+  ],
+  "fixture" : "import",
+  "plans" : [
+    {
+      "assignments" : [
+        {
+          "id" : 1,
+          "reading" : "RUT 1"
+        },
+        {
+          "id" : 2,
+          "reading" : "RUT 2"
+        },
+        {
+          "id" : 3,
+          "reading" : "RUT 3"
+        },
+        {
+          "id" : 4,
+          "reading" : "RUT 4"
+        },
+        {
+          "id" : 5,
+          "reading" : "JON 1"
+        },
+        {
+          "id" : 6,
+          "reading" : "JON 2"
+        },
+        {
+          "id" : 7,
+          "reading" : "JON 3"
+        },
+        {
+          "id" : 8,
+          "reading" : "JON 4"
+        },
+        {
+          "id" : 9,
+          "reading" : "PHM 1"
+        },
+        {
+          "id" : 10,
+          "reading" : "JUD 1"
+        }
+      ],
+      "behaviors" : [
+        "pace",
+        "finish-date"
+      ],
+      "id" : "invented-ten",
+      "readingDays" : 5,
+      "schedule" : "sequence",
+      "version" : 1
+    }
+  ],
+  "version" : 1
+}

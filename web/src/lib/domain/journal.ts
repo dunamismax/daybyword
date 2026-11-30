@@ -399,6 +399,11 @@ export function journalEventWire(event: JournalEvent): Record<string, unknown> {
   return wire;
 }
 
+/** Whether two events are the same in every field (`at`, `zone` and `device` too). */
+export function sameEvent(a: JournalEvent, b: JournalEvent): boolean {
+  return canonicalText(a) === canonicalText(b);
+}
+
 /** The wire form with its keys in order, so two events compare by content. */
 function canonicalText(event: JournalEvent): string {
   const wire = journalEventWire(event);
