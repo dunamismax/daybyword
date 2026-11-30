@@ -17,11 +17,11 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0 under way: daybyword.com serves 8a7c88d (2026-11-30), with Parts A and B; TestFlight build 155 (0.1.0, 44d807c), without Phase 29's app fixes. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5. Phase 29 (D43): 12 of 15: Parts A and B are done but for P29.13 (release day); in Part C, P29.14a is done. |
-| **Next item** | **A TestFlight build**, so beta readers have P29.1 to P29.3 and P29.10 (`make archive`, `make testflight`, docs/release.md). Then Part C during the beta: **P29.14b** (Import in the app's Settings), P29.14c (on the web), and P29.15 (change a plan's schedule). **P18.3**, the beta, which the owner starts (D36); P18.4 with the owner's go-ahead; P18.5, P18.7 and P29.13 on release day. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b, P17.9 |
+| **Phase** | M3 Version 1.0 under way: daybyword.com serves 8a7c88d (2026-11-30), with Parts A and B; TestFlight build 165 (0.1.0, b825a2f), uploaded 2026-11-30 with Phase 29's app fixes (P29.1 to P29.3, P29.10). Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5. Phase 29 (D43): 12 of 15: Parts A and B are done but for P29.13 (release day); in Part C, P29.14a is done. |
+| **Next item** | Part C during the beta: **P29.14b** (Import in the app's Settings), P29.14c (on the web), and P29.15 (change a plan's schedule). **P18.3**, the beta, which the owner starts (D36); P18.4 with the owner's go-ahead; P18.5, P18.7 and P29.13 on release day. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b, P17.9 |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it (D38's letters come with their plans, after 1.0) |
 | **Waiting on the owner** | **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download. **P18.3**: start the beta |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 8a7c88d (deployed 2026-11-30): Phase 29's web fixes, Parts A and B. TestFlight has build 155, without P29.1 to P29.3 and P29.10. |
+| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 8a7c88d (deployed 2026-11-30): Phase 29's web fixes, Parts A and B. TestFlight has build 165 (b825a2f), with P29.1 to P29.3 and P29.10, once App Store Connect has processed it. |
 | **Last updated** | 2026-11-30 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
@@ -656,7 +656,8 @@ finished or an item points there.
   release kept serving).
 - **Found in passing:** the health check (`/up`) keeps its own database
   pool; the shutdown hook now closes it with the catalog's.
-- **Not done:** a TestFlight build with P29.1 to P29.3 and P29.10.
+- **TestFlight:** build 165 (b825a2f) uploaded with P29.1 to P29.3 and
+  P29.10; App Store Connect emails the owner when it is processed.
 - **Next:** P29.14b (Import in the app's Settings, through `RecordImport`),
   then P29.14c (the web: a compute endpoint calling `importRecord`).
 - **Waiting on the owner:** P17.9, P17.1b, P12.2b, P12.6b, P15.1b, and
