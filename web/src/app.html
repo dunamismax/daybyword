@@ -11,20 +11,8 @@
          Morning's colors; iOS reads its own title and touch icon. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Day by Word" />
-    <!-- Applies the reader's appearance and reference size before the page
-         paints, from this browser's own storage; a file, not inline, under the
-         strict CSP. support.js and unsupported.js show the old-browser notice;
-         settings.js, copy.js, print.js and share.js run Settings, the copy buttons,
-         the print button and the share button; reading.js keeps the reader's journal in IndexedDB and runs
-         Today, starting a plan, and export and deletion (E38, E52). -->
-    <script src="/assets/theme.js"></script>
-    <script type="module" src="/assets/support.js"></script>
-    <script nomodule defer src="/assets/unsupported.js"></script>
-    <script type="module" src="/assets/settings.js"></script>
-    <script type="module" src="/assets/copy.js"></script>
-    <script type="module" src="/assets/print.js"></script>
-    <script type="module" src="/assets/share.js"></script>
-    <script type="module" src="/assets/reading.js"></script>
+    <!-- The page's scripts are linked by the layout (src/routes/+layout.svelte),
+         each at an address the build makes from its contents (E63). -->
     %sveltekit.head%
   </head>
   <body>

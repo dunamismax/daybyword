@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Shares a page's link through /assets/share.js (BUILD.md P15.4): the
+  // Shares a page's link through src/browser/share.js (BUILD.md P15.4): the
   // system's share sheet where the browser has one, or the link copied, or
   // shown selected when the clipboard is refused. The button starts hidden
   // and the script shows it, so a page without JavaScript never offers one

@@ -1,7 +1,9 @@
 // Marks each response with the route pattern that answered it (never the
 // concrete address), which server.ts logs and removes before the response is
-// sent; and keeps pages from being stored without revalidation. Personal
-// records never reach the server at 1.0 (D39), so nothing here is private.
+// sent; and keeps pages from being stored without revalidation. A reader's
+// record reaches the server only in the body of a POST to /api/v1, to be
+// worked out and never kept (D39, E52); those answers say `no-store`
+// themselves, and nothing a page's GET returns is private.
 import type { Handle } from "@sveltejs/kit/hooks";
 
 const routeHeader = "x-dbw-route";

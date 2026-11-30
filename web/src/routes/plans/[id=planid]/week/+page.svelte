@@ -2,7 +2,7 @@
   // A week's checklist to print: the plan, seven days with their readings
   // and a box to tick, and the plan's source note (BUILD.md P8.10b). The
   // start date is chosen with a plain form, so it works without JavaScript;
-  // the print button appears only when /assets/print.js can run it, and
+  // the print button appears only when src/browser/print.js can run it, and
   // the browser's own Print works either way. The print stylesheet keeps
   // the checklist and drops the site's navigation (app.css). Large print
   // (P13.1) is a box in the same form.

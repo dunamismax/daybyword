@@ -71,7 +71,13 @@ async function post(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`${path} answered ${response.status}`);
+  if (!response.ok) {
+    // The status goes with the error: a mark kept offline that the server
+    // refuses is told apart from one it could not be asked about.
+    const error = new Error(`${path} answered ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
@@ -147,16 +153,44 @@ function keptFor(date) {
   }
 }
 
-/** Sends the marks made offline, oldest first, and keeps what comes back. */
+/** The marks made offline that are still waiting to be sent. */
+function waitingMarks() {
+  return transact("readonly", (s) => s.getAll(), pendingStore);
+}
+
+/** Whether a waiting mark is for the reading a button names. */
+function isFor(item, data) {
+  return (
+    item.action.enrollment === data.enrollment &&
+    item.action.assignment === Number(data.assignment) &&
+    (item.action.appointed ?? "") === (data.appointed ?? "")
+  );
+}
+
+/**
+ * Sends the marks made offline, oldest first, and keeps what comes back.
+ * A mark the server reads and refuses (400, 422: its plan was stopped
+ * meanwhile in another tab, say, so the mark would mean nothing) can never
+ * be sent, so it is dropped and the rest go on (BUILD.md P29.5): left in
+ * place, it would hold back every later mark for good. Any other failure,
+ * no connection or a busy server, leaves the marks waiting.
+ */
 async function sendPending() {
-  const pending = await transact("readonly", (s) => s.getAll(), pendingStore);
+  const pending = await waitingMarks();
   for (const item of pending.sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    const answer = await post("/api/v1/events", {
-      events: await events(),
-      today: today(),
-      zone: item.zone,
-      action: { ...item.action, id: item.id, date: item.date },
-    });
+    let answer;
+    try {
+      answer = await post("/api/v1/events", {
+        events: await events(),
+        today: today(),
+        zone: item.zone,
+        action: { ...item.action, id: item.id, date: item.date },
+      });
+    } catch (error) {
+      if (error.status !== 400 && error.status !== 422) throw error;
+      await transact("readwrite", (s) => s.delete(item.id), pendingStore);
+      continue;
+    }
     await keep(answer.events);
     await transact("readwrite", (s) => s.delete(item.id), pendingStore);
     try {
@@ -230,6 +264,31 @@ async function showToday() {
     if (!kept) throw error;
     todayView.innerHTML = kept;
     if (offlineNotice) offlineNotice.hidden = false;
+  }
+  await showWaiting();
+}
+
+/**
+ * Shows each reading with a mark waiting to be sent as waiting (P29.5): its
+ * mark buttons are off, so it cannot be marked twice, and a line under them
+ * says so in the page's words. The kept cards were made before the mark, so
+ * without this a reload offline would offer Mark read again. Copy reference
+ * and the link to the reader's Bible stay as they are.
+ */
+async function showWaiting() {
+  const waiting = await waitingMarks().catch(() => []);
+  if (waiting.length === 0) return;
+  for (const button of todayView.querySelectorAll("button[data-mark]")) {
+    if (!waiting.some((item) => isFor(item, button.dataset))) continue;
+    button.disabled = true;
+    const actions = button.closest(".actions");
+    if (!actions || actions.nextElementSibling?.hasAttribute("data-mark-waiting")) continue;
+    const note = document.createElement("p");
+    note.className = "mb-0 text-caption text-text-muted";
+    note.setAttribute("role", "status");
+    note.setAttribute("data-mark-waiting", "");
+    note.textContent = todayView.dataset.markWaiting ?? "";
+    actions.after(note);
   }
 }
 
@@ -340,34 +399,37 @@ if (todayView) {
     } catch (error) {
       // Without a connection, a mark is kept here with the id and date it
       // was made with, and sent when the browser is back online; the card
-      // says so (an undo or a welcome's answer waits for a connection).
-      // fetch fails with a TypeError when the network does; an answer the
-      // server refuses is not kept.
+      // says so under the reading (an undo or a welcome's answer waits for
+      // a connection). fetch fails with a TypeError when the network does;
+      // an answer the server refuses is not kept. One reading keeps one
+      // mark: the server would take a second as a second event, and History
+      // would show the reading marked twice (P29.5).
       if (button.dataset.mark && (error instanceof TypeError || !navigator.onLine)) {
         const journal = await events();
         const earlier = button.hasAttribute("data-earlier-for")
           ? button.parentElement?.querySelector("input[data-earlier]")?.value
           : undefined;
-        await transact(
-          "readwrite",
-          (s) =>
-            s.put({
-              id: newEventID(button.dataset.enrollment, journal),
-              date: earlier || today(),
-              zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-              action: {
-                kind: "mark",
-                mark: button.dataset.mark,
-                enrollment: button.dataset.enrollment,
-                assignment: Number(button.dataset.assignment),
-                ...(button.dataset.appointed ? { appointed: button.dataset.appointed } : {}),
-              },
-            }),
-          pendingStore,
-        );
-        for (const sibling of button.closest("article")?.querySelectorAll("button") ?? []) {
-          sibling.disabled = true;
+        if (!(await waitingMarks()).some((item) => isFor(item, button.dataset))) {
+          await transact(
+            "readwrite",
+            (s) =>
+              s.put({
+                id: newEventID(button.dataset.enrollment, journal),
+                date: earlier || today(),
+                zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                action: {
+                  kind: "mark",
+                  mark: button.dataset.mark,
+                  enrollment: button.dataset.enrollment,
+                  assignment: Number(button.dataset.assignment),
+                  ...(button.dataset.appointed ? { appointed: button.dataset.appointed } : {}),
+                },
+              }),
+            pendingStore,
+          );
         }
+        button.disabled = false;
+        await showWaiting();
         if (offlineNotice) offlineNotice.hidden = false;
         return;
       }

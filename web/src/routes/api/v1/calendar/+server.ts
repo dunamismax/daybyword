@@ -1,7 +1,7 @@
 // A calendar file of one plan's readings ahead, worked out from the journal
 // the browser sends (BUILD.md P13.4, docs/decisions.md E59): POST { events,
 // today, enrollment, names } as JSON, answered with iCalendar text for
-// /assets/reading.js to save. Nothing is kept.
+// src/browser/reading.js to save. Nothing is kept.
 import { namingConventions, type NamingConvention } from "#lib/domain/index.ts";
 import { servedCatalog } from "#lib/server/catalog/read.ts";
 import { calendarFor, journalRequest, ReadingRequestError } from "#lib/server/reading.ts";

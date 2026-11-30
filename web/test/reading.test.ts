@@ -691,6 +691,25 @@ describe("Today, marking and undoing", () => {
       ReadingRequestError,
     );
   });
+
+  // What src/browser/reading.js relies on when it sends marks kept offline
+  // (BUILD.md P29.5): a second mark for a reading already read is an event
+  // like any other, so the browser must not queue two; a mark that can mean
+  // nothing is refused, and the browser drops it rather than send it again.
+  it("takes a second mark for the same reading, and refuses one that can mean nothing", () => {
+    const started = act([], "2027-03-01", enroll);
+    const enrollment = cards(started, "2027-03-01")[0]?.enrollment;
+    const mark = { kind: "mark", mark: "completed", enrollment, assignment: 1 };
+    const once = act(started, "2027-03-01", mark);
+    expect(act(once, "2027-03-01", mark)).toHaveLength(once.length + 1);
+    expect(() => act(once, "2027-03-01", { ...mark, assignment: 99_999 })).toThrow(
+      ReadingRequestError,
+    );
+    const stopped = act(once, "2027-03-01", { kind: "end", enrollment });
+    expect(() => act(stopped, "2027-03-01", { ...mark, assignment: 2 })).toThrow(
+      ReadingRequestError,
+    );
+  });
 });
 
 describe("a calendar of the readings ahead (P13.4)", () => {

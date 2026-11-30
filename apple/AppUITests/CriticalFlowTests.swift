@@ -144,6 +144,34 @@ final class CriticalFlowTests: XCTestCase {
         XCTAssertTrue(next.exists, app.debugDescription)
     }
 
+    /// A plan that has not begun (BUILD.md P29.1): History opens and says
+    /// when it starts, with no day to mark on. The app once stopped here,
+    /// on a date range that ended before it began.
+    @MainActor
+    func testHistoryOfAPlanNotYetBegun() throws {
+        // Started on the 8th; then the app is opened with the date a week
+        // earlier, as when a plan is set to start next week or a clock is
+        // set back.
+        var app = launch(today: "2027-03-08")
+        try startGospels(app)
+        app.terminate()
+        app = launch(today: "2027-03-01", fresh: false)
+        let starts = NSPredicate(format: "label BEGINSWITH %@", "This plan starts on")
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(starts).firstMatch.waitForExistence(timeout: 10),
+            app.debugDescription)
+
+        app.tabBars.buttons["Progress"].tap()
+        let history = app.buttons["History"].firstMatch
+        reveal(history, in: app)
+        history.tap()
+        XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            app.staticTexts.matching(starts).firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.datePickers.firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Reading 1"].exists, app.debugDescription)
+    }
+
     @MainActor
     func testDeletingEverything() throws {
         let app = launch(today: "2027-03-01")

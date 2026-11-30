@@ -1,6 +1,6 @@
 <script lang="ts">
   // The first choice of each setting is checked as the page is sent;
-  // /assets/settings.js then restores the reader's choice from this browser's
+  // src/browser/settings.js then restores the reader's choice from this browser's
   // storage, applies each new one at once, and keeps it only here. Without
   // JavaScript the defaults show and nothing is saved.
   import ReferenceBlock from "#lib/components/ReferenceBlock.svelte";

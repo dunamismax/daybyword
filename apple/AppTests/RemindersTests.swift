@@ -122,3 +122,61 @@ private func startGospels(_ library: Library) throws -> EventID {
     #expect(first.content.body == "Gospels at your pace: Matthew 1–3.")
     #expect(ReminderPreferences.storedSnoozes(settings).count == 1)
 }
+
+/// A mark from a widget (BUILD.md P29.3): the widget extension records it in
+/// the shared journal and asks the engine for the reminders again itself,
+/// with the settings the app shared. Today's reminder is then gone and the
+/// rest name the next reading, without the app coming forward.
+@MainActor
+@Test func aMarkFromAWidgetAsksForTheRemindersAgain() throws {
+    let url = try #require(Bundle.main.url(forResource: "Catalog", withExtension: "sqlite"))
+    let catalog = try Catalog(path: url.path)
+    let library = try library()
+    let id = try startGospels(library)
+    let formatter = try #require(library.formatter)
+
+    // The app's settings, shared with the widgets as the app makes its reminders.
+    let settings = defaults()
+    settings.set(true, forKey: ReminderPreferences.quietHoursKey)
+    settings.set(22 * 60, forKey: ReminderPreferences.quietFromKey)
+    settings.set(8 * 60, forKey: ReminderPreferences.quietUntilKey)
+    let shared = defaults()
+    #expect(!ReminderPreferences.areShared(in: shared))
+    ReminderPreferences.share(from: settings, to: shared)
+    #expect(ReminderPreferences.areShared(in: shared))
+    #expect(ReminderPreferences.settings(shared) == ReminderPreferences.settings(settings))
+    // A setting the reader turned off again is taken away there too.
+    settings.removeObject(forKey: ReminderPreferences.quietHoursKey)
+    ReminderPreferences.share(from: settings, to: shared)
+    #expect(ReminderPreferences.settings(shared).quietHours == nil)
+
+    // Before the mark, as the app left them: today's first, each naming reading 1.
+    func requests(_ journal: Journal) -> [UNNotificationRequest] {
+        ReminderRequests.make(
+            journal: journal, plan: { catalog.plan($0.plan.id) }, formatter: formatter, now: library.localNow,
+            defaults: shared)
+    }
+    let before = requests(try #require(library.journal))
+    #expect(before.first?.identifier == "reminder.\(id).2027-03-01T07:00")
+    #expect(
+        before.map(\.identifier)
+            == ReminderScheduler(library: library, defaults: shared).requests(
+                now: library.localNow
+            ).map(\.identifier))
+
+    // The widget's mark: one event straight into the journal, folded again.
+    let journal = try #require(library.journal)
+    let mark = SharedJournal.event(
+        .marked(.init(.completed, assignment: 1, date: library.today)), enrollment: id,
+        after: SharedJournal.latest(in: journal, enrollment: id), now: library.now)
+    let marked = try Journal(events: journal.events + [mark], plans: catalog.versions)
+    let after = requests(marked)
+    // Today's reading is read, so today's reminder is not wanted, and the
+    // rest name the reading that is now next.
+    #expect(after.first?.identifier == "reminder.\(id).2027-03-02T07:00")
+    #expect(after.allSatisfy { $0.content.body == "Gospels at your pace: Matthew 4–5." })
+    // A reminder already delivered for the reading just read would be taken away.
+    let delivered = ReminderPayload(enrollment: id.description, assignment: 1, appointed: nil)
+    #expect(ReminderRequests.isStillToRead(delivered, in: journal))
+    #expect(!ReminderRequests.isStillToRead(delivered, in: marked))
+}

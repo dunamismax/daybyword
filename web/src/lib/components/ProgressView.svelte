@@ -1,7 +1,7 @@
 <script lang="ts">
   // Progress (docs/product.md, Progress; BUILD.md P8.12), rendered on the
   // server from the journal the browser sent and inserted by
-  // /assets/reading.js: the seven days ending today, each in words and a
+  // src/browser/reading.js: the seven days ending today, each in words and a
   // symbol, with the reading days in a row only when the reader asked (D17),
   // the books explored in any plan with their verses and chapters read
   // (P11.1, P11.4), and each plan's readings by state, never a score, grouped
@@ -73,7 +73,8 @@
           <summary class="min-h-11 cursor-pointer py-xxs font-semibold text-accent">
             {text("history.title")}
           </summary>
-          {#if !plan.ended}
+          <!-- No day to mark on before the plan begins (P29.1). -->
+          {#if !plan.ended && plan.start <= plan.today}
             <label class="mt-xs flex flex-col gap-xxs">
               <span>{text("history.date")}</span>
               <input

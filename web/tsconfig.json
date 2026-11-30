@@ -1,7 +1,7 @@
 {
   "extends": "$app/tsconfig",
   "include": ["src", "test", "scripts", "*.ts", "*.js"],
-  "exclude": ["build", "node_modules", "src/service-worker"],
+  "exclude": ["build", "node_modules", "src/service-worker", "src/browser"],
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": true,

@@ -1,5 +1,5 @@
 // Settings (BUILD.md P2.11). The choices live in this browser's own storage,
-// restored and kept by /assets/settings.js; the server only adds the version
+// restored and kept by src/browser/settings.js; the server only adds the version
 // (DBW_COMMIT, or the release's REVISION on the server).
 import { revision } from "#lib/server/revision.ts";
 import { text } from "#lib/strings.ts";

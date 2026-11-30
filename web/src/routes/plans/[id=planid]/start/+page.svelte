@@ -1,7 +1,7 @@
 <script lang="ts">
   // Starting a plan (docs/product.md, "Starting a plan"): the start date, or
   // today's reading for a calendar plan; the behavior, explained; and the
-  // reading days. /assets/reading.js sets the start to the reader's own
+  // reading days. src/browser/reading.js sets the start to the reader's own
   // today, sends the form to /api/v1/events, keeps the new event in this
   // browser and opens Today. The web has no reminders at 1.0.
   import type { Behavior } from "#lib/domain/index.ts";

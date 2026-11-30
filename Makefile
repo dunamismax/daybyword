@@ -10,6 +10,8 @@ APP_CATALOG := apple/App/Resources/Catalog.sqlite
 PACKAGES := ReadingEngine ReadingData CatalogCompiler
 SWIFT_SOURCES := Packages/*/Sources Packages/*/Tests Packages/*/Package.swift apple
 PORT ?= 8080
+# The browsers make tour-web drives, in order; CI names the two it has (P29.7).
+TOUR_BROWSERS ?= firefox chrome safari
 WEB_STAMP := web/node_modules/.modules.yaml
 
 # SvelteKit, Vite, and Tailwind send no telemetry; nothing to switch off
@@ -153,8 +155,8 @@ tour-app: generate ## Every app UI test in the simulator: the tour in light and 
 	@TEST_RUNNER_DBW_SCREENSHOTS="$(CURDIR)/screenshots/app" scripts/xcodebuild.sh tour-app \
 		-destination "$$(scripts/sim-destination.sh)" -only-testing:AppUITests test
 
-tour-web: build-web catalog-export ## Tour the SvelteKit site and every web flow in Firefox (WebDriver), Chrome (DevTools, phone widths too) and Safari (safaridriver, a visible window), with the release catalog; screenshots go to screenshots/web/
-	@scripts/with-catalog.sh sh -c 'swift scripts/webtour.swift && DBW_WEBDRIVER=chrome swift scripts/webtour.swift && DBW_WEBDRIVER=safari swift scripts/webtour.swift'
+tour-web: build-web catalog-export ## Tour the SvelteKit site and every web flow in Firefox (WebDriver), Chrome (DevTools, phone widths too) and Safari (safaridriver, a visible window), with the release catalog; TOUR_BROWSERS=… names fewer; screenshots go to screenshots/web/
+	@scripts/with-catalog.sh sh -c 'for browser in $(TOUR_BROWSERS); do DBW_WEBDRIVER=$$browser swift scripts/webtour.swift || exit 1; done'
 
 check: lint check-web catalog check-catalog test-packages test-app check-strings ## The gate before every commit
 	@echo "check: all passed"

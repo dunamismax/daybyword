@@ -1,6 +1,6 @@
 // Everything Day by Word keeps in a reader's browser (BUILD.md P16.4), for
 // the privacy policy's statement of cookies and browser storage. The names
-// are the code's own (static/assets/reading.js, src/lib/settings.ts, the
+// are the code's own (src/browser/reading.js, src/lib/settings.ts, the
 // service worker); a unit test refuses a name the code uses that is missing
 // here, so the statement stays complete. There are no cookies.
 import { settings } from "#lib/settings.ts";

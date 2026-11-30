@@ -1,6 +1,6 @@
 // Progress, worked out from the journal the browser sends (BUILD.md P8.12,
 // docs/decisions.md E52): POST { events, today, names, streak } as JSON, answered
-// with the Progress view as HTML for /assets/reading.js to insert. Nothing
+// with the Progress view as HTML for src/browser/reading.js to insert. Nothing
 // is kept.
 import { render } from "svelte/server";
 import ProgressView from "#lib/components/ProgressView.svelte";

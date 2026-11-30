@@ -1,6 +1,6 @@
 // Starting a plan on the web (BUILD.md P8.10c): the plan's behaviors,
 // explained, and its paced reading days, from the served catalog.
-// /assets/reading.js sends the form to /api/v1/events and keeps the new
+// src/browser/reading.js sends the form to /api/v1/events and keeps the new
 // event in this browser; nothing is stored on the server.
 import { error } from "@sveltejs/kit";
 import { servedCatalog } from "#lib/server/catalog/read.ts";

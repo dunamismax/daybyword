@@ -1,6 +1,6 @@
 // Today, worked out from the journal the browser sends (BUILD.md P8.10c,
 // docs/decisions.md E52): POST { events, today, names, way, translation } as JSON, answered
-// with Today's cards as HTML for /assets/reading.js to insert. Nothing is
+// with Today's cards as HTML for src/browser/reading.js to insert. Nothing is
 // kept, and the log line has the route and status only (E38).
 import { render } from "svelte/server";
 import TodayCards from "#lib/components/TodayCards.svelte";

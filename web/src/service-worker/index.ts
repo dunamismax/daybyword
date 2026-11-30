@@ -2,8 +2,10 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 // Day by Word offline (BUILD.md P8.11, P15.2; docs/decisions.md E53): the
-// site's own files are kept for each release, and pages are fetched from
-// the network first and kept for when there is none, so the home page,
+// site's own files are kept for each release, fetched past the browser's
+// HTTP cache so that a release never keeps the one before it (P29.4), and
+// pages are fetched from the network first and kept for when there is none,
+// so the home page,
 // Today, Plans, Progress and Settings open offline, and every plan page the
 // reader has opened. A page not kept shows the offline page instead of the
 // browser's error. The reader's record is never here: it is in IndexedDB,
@@ -21,14 +23,22 @@ const pages = ["/", "/today", "/plans", "/progress", "/settings", "/offline"];
 
 /**
  * Keeps the release's files and pages, and the build's own files those
- * pages link to (/_app/…, such as the stylesheet). With no page loading
- * SvelteKit's client (E38) the build lists none of them, so they are read
- * from the pages themselves: without this, a page kept for offline would
- * open unstyled until the reader had visited once more online (P15.2).
+ * pages link to (/_app/…: the stylesheet and the page's scripts). With no
+ * page loading SvelteKit's client (E38) the build lists none of them, so
+ * they are read from the pages themselves: without this, a page kept for
+ * offline would open unstyled until the reader had visited once more
+ * online (P15.2).
+ *
+ * Each file and page is asked for with `cache: "reload"`: `addAll` with a
+ * bare address reads through the browser's HTTP cache, where the site's
+ * files live for an hour, so a release installed soon after the last could
+ * keep that one's copy and serve it for as long as it lasted (P29.4). The
+ * build's own files have their contents in their names, so the HTTP cache
+ * can only hold the right one.
  */
 async function keepRelease(): Promise<void> {
   const open = await caches.open(cache);
-  await open.addAll([...files, ...pages]);
+  await open.addAll([...files, ...pages].map((url) => new Request(url, { cache: "reload" })));
   const linked = new Set<string>();
   for (const page of pages) {
     const html = await (await open.match(page))?.text();
@@ -62,7 +72,9 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const open = await caches.open(cache);
-      if (files.includes(url.pathname)) {
+      // The release's files, and the build's, whose names hold their
+      // contents and so never change: the kept copy, without the network.
+      if (files.includes(url.pathname) || url.pathname.startsWith("/_app/immutable/")) {
         const kept = await open.match(url.pathname);
         if (kept) return kept;
       }

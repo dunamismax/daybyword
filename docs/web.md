@@ -27,7 +27,8 @@ files when APIs are needed.
   a plan's share button (`share.js`, P15.4: the Web Share API, or the link
   copied, or shown selected), the old-browser notice, and since P8.10c
   Today, starting a plan, and export and deletion) is small same-origin
-  modules in `static/assets/`;
+  modules in `src/browser/`, each linked by the layout at an address the
+  build makes from its contents (E63);
   E38 lists the ways to bring Svelte interaction back without weakening
   the policy. `reading.js` keeps the reader's journal in IndexedDB and
   sends it to `/api/v1/today` and `/api/v1/events`, which fold it with the

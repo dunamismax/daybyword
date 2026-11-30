@@ -1,6 +1,8 @@
 # Continuous integration, on manual dispatch only (D31). The local `make check`
 # is the gate before every commit; this confirms it and the web tour on clean
-# machines, and confirms the Swift packages and the web app on Linux.
+# machines, and confirms the Swift packages and the web app on Linux. Each job
+# installs what its targets need and no more (BUILD.md P29.7): when a Makefile
+# target gains a tool, the job that runs it gains the tool here.
 name: Check
 
 on:
@@ -11,7 +13,7 @@ permissions:
 
 jobs:
   macos:
-    name: macOS (Xcode 27.2, make check and the web tour)
+    name: macOS (Xcode 27.2, make check and the web tour in Firefox and Chrome)
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -29,16 +31,19 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
-      - name: Install XcodeGen, PostgreSQL 18 for make test-db, and Firefox and geckodriver for the web tour
+      - name: Install XcodeGen, PostgreSQL 18 for the web gate and the tour, and Firefox, geckodriver and Chrome for the tour
         run: |
           brew install xcodegen postgresql@18
           echo "$(brew --prefix postgresql@18)/bin" >> "$GITHUB_PATH"
           command -v geckodriver || brew install geckodriver
           test -d /Applications/Firefox.app || brew install --cask firefox
+          test -d "/Applications/Google Chrome.app" || brew install --cask google-chrome
       - name: make check
         run: make check
-      - name: make tour-web
-        run: make tour-web
+      # Safari's driver needs "Allow remote automation" and a visible window,
+      # so Safari's tour stays on the owner's Mac (make tour-web, in check-full).
+      - name: make tour-web, in Firefox and Chrome
+        run: make tour-web TOUR_BROWSERS="firefox chrome"
       - name: Keep the build logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -57,7 +62,7 @@ jobs:
         run: make test-linux
 
   web-linux:
-    name: Linux (the web app's lint, types, tests, production build, and schema drift)
+    name: Linux (the web app's lint, types, unit tests, production build, and schema drift)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -70,6 +75,9 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
-      # make test-db and check-export need the Swift compiler; the macOS job runs them.
-      - name: The web gate without the catalog compiler
-        run: make lint-web types-web test-web smoke-web db-drift
+      # The rest of the web gate needs the catalog compiler (Swift) and a
+      # PostgreSQL 18, which this job does not install: smoke-web (the
+      # production build booted with the release catalog), check-export and
+      # test-db run in the macOS job's make check.
+      - name: The web gate without the catalog compiler or a database
+        run: make lint-web types-web test-web build-web db-drift

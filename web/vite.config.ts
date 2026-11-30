@@ -16,7 +16,7 @@ export default defineConfig({
       // precompress writes .br and .gz beside each static asset; the Node
       // server serves them, and Caddy proxies to it (docs/deploy.md).
       adapter: adapter({ out: "build", precompress: true }),
-      // /assets/reading.js registers src/service-worker.ts itself (P8.11),
+      // src/browser/reading.js registers src/service-worker.ts itself (P8.11),
       // as no page loads SvelteKit's client runtime (E38).
       serviceWorker: { register: false },
       // Absolute asset paths (/_app/…): the service worker shows the kept
@@ -46,6 +46,10 @@ export default defineConfig({
       },
     }),
   ],
+  // An imported file is always a file at its own address, never a data: URL
+  // in the page, which the policy above would refuse (the page's scripts in
+  // src/browser/ are imported by address, and several are small).
+  build: { assetsInlineLimit: 0 },
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
   preview: { host: "127.0.0.1", port: 4173, strictPort: true },
 });

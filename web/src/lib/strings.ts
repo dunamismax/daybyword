@@ -55,6 +55,7 @@ const english = {
   "today.empty-title": "Your next reading will appear here.",
   "today.choose-plan": "Choose a plan",
   "today.not-saved": "That wasn't saved. Check your connection and try again.",
+  "today.mark-waiting": "Marked. It will be sent when you're back online.",
   "today.upcoming": "This plan starts on {date}.",
   "today.done": "That's today's reading.",
   "today.open": "Nothing more is scheduled today.",

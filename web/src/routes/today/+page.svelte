@@ -1,6 +1,6 @@
 <script lang="ts">
   // Today on the web (BUILD.md P8.10c). The page is sent with the welcome
-  // for a reader with no plan; /assets/reading.js reads this browser's
+  // for a reader with no plan; src/browser/reading.js reads this browser's
   // journal and, when it holds a plan, sends it to /api/v1/today and shows
   // the cards that come back. Nothing is stored on the server.
   import { pageTitle } from "#lib/sections.ts";
@@ -21,6 +21,7 @@
   aria-live="polite"
   data-loading={text("component.loading")}
   data-not-saved={text("today.not-saved")}
+  data-mark-waiting={text("today.mark-waiting")}
 >
   <div class="card" data-today-empty>
     <p class="mt-0 text-reference-list font-semibold">{text("today.empty-title")}</p>

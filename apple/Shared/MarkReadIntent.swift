@@ -48,6 +48,13 @@ struct MarkReadIntent: AppIntent {
             SharedJournal.event(
                 .marked(mark), enrollment: id, after: SharedJournal.latest(in: journal, enrollment: id), now: now)
         ])
+        // The reminders are asked for again, as after any mark: each one
+        // names its plan's next unread reading, and today's should no
+        // longer arrive (docs/engine.md, "Reminders"; BUILD.md P29.3). The
+        // app is not running, so this is done here.
+        if let marked = try? Journal(events: try store.events(), plans: catalog.versions) {
+            await ReminderRequests.refresh(journal: marked, catalog: catalog, now: now)
+        }
         // The system reloads the widget after an intent, but not always
         // after the write is visible; ask once more.
         WidgetCenter.shared.reloadAllTimelines()

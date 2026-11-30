@@ -11,6 +11,19 @@
   import { siteOrigin, type Share } from "#lib/site.ts";
   import { text } from "#lib/strings.ts";
   import "../app.css";
+  // The page's own scripts (src/browser/, E38, E52), each a same-origin file
+  // under the strict CSP. Vite gives each an address made from its contents
+  // (/_app/immutable/assets/reading.<hash>.js), so a release's pages always
+  // load that release's scripts, and a script that has not changed keeps its
+  // address and its place in the browser's cache (BUILD.md P29.4, E63).
+  import copyScript from "../browser/copy.js?url";
+  import printScript from "../browser/print.js?url";
+  import readingScript from "../browser/reading.js?url";
+  import settingsScript from "../browser/settings.js?url";
+  import shareScript from "../browser/share.js?url";
+  import supportScript from "../browser/support.js?url";
+  import themeScript from "../browser/theme.js?url";
+  import unsupportedScript from "../browser/unsupported.js?url";
   // The browser's own bar takes Morning's page color (P15.1).
   import tokens from "../../../design/tokens.json";
 
@@ -21,6 +34,21 @@
 </script>
 
 <svelte:head>
+  <!-- theme.js applies the reader's appearance and reference size before the
+       page paints, from this browser's own storage: a classic script, so it
+       runs first. support.js and unsupported.js show the old-browser notice;
+       settings.js, copy.js, print.js and share.js run Settings, the copy
+       buttons, the print button and the share button; reading.js keeps the
+       reader's journal in IndexedDB and runs Today, starting a plan, and
+       export and deletion. -->
+  <script src={themeScript}></script>
+  <script type="module" src={supportScript}></script>
+  <script nomodule defer src={unsupportedScript}></script>
+  <script type="module" src={settingsScript}></script>
+  <script type="module" src={copyScript}></script>
+  <script type="module" src={printScript}></script>
+  <script type="module" src={shareScript}></script>
+  <script type="module" src={readingScript}></script>
   <meta
     name="theme-color"
     media="(prefers-color-scheme: light)"

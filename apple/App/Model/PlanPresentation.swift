@@ -228,6 +228,18 @@ struct PlanPresentation {
     static func dayText(_ date: CivilDate) -> String {
         date.start(in: .current).formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
+
+    /// The days a date picker offers, from `first` through `last`, or
+    /// nothing when `first` is the later one: a plan that starts next week,
+    /// or a device clock set back to before a plan began (BUILD.md P29.1).
+    /// Swift stops the app on a range whose start is after its end, so a
+    /// picker's range is always made here.
+    static func pickerDays(from first: CivilDate, through last: CivilDate, in zone: TimeZone = .current)
+        -> ClosedRange<Date>?
+    {
+        guard first <= last else { return nil }
+        return first.start(in: zone)...last.start(in: zone)
+    }
 }
 
 extension Plan.Behavior {

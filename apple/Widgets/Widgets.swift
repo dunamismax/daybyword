@@ -81,8 +81,7 @@ struct NextReadingProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<NextReadingEntry>) -> Void) {
         let now = Date.now
         // Today changes at midnight; a mark reloads the timeline sooner.
-        let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(86_400))
-        completion(Timeline(entries: [Self.entry(at: now)], policy: .after(midnight)))
+        completion(Timeline(entries: [Self.entry(at: now)], policy: .after(SharedJournal.dayAfter(now))))
     }
 
     /// Today's readings, the first of each plan with one to read now, or

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Copies the reference through /assets/copy.js, which takes its messages
+  // Copies the reference through src/browser/copy.js, which takes its messages
   // from these attributes. If the browser refuses the clipboard, the reference
   // beside it is selected for the keyboard instead; without JavaScript it
   // stays selectable.

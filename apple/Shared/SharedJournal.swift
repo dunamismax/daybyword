@@ -56,6 +56,20 @@ enum SharedJournal {
         journal?.events.filter { $0.enrollment == enrollment }.map(\.id).max() ?? enrollment
     }
 
+    /// When today ends: the first instant of the day after `now`'s, by the
+    /// calendar and never by adding 24 hours (BUILD.md P29.2). A day the
+    /// clocks change is 23 or 25 hours long, and 24 hours on from 00:30 on
+    /// a 25-hour day is still that day, and from 23:30 before a 23-hour day
+    /// is the day after next.
+    static func dayAfter(_ now: Date, calendar: Calendar = .current) -> Date {
+        let today = calendar.startOfDay(for: now)
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else {
+            return now.addingTimeInterval(86_400)
+        }
+        // Where a clock change skips midnight, the day's first instant.
+        return calendar.startOfDay(for: tomorrow)
+    }
+
     /// The device's IANA zone, as the journal records it.
     static var zone: String {
         let identifier = TimeZone.current.identifier

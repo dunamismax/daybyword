@@ -1,7 +1,7 @@
 <script lang="ts">
   // Today's cards (docs/product.md, Today; BUILD.md P8.10c), rendered on the
   // server from the journal the browser sent and inserted by
-  // /assets/reading.js, which runs the buttons from their data attributes.
+  // src/browser/reading.js, which runs the buttons from their data attributes.
   // Every word is the string table's or the catalog's.
   import type { TodayCard } from "#lib/server/reading.ts";
   import { text } from "#lib/strings.ts";

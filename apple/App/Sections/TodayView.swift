@@ -431,7 +431,8 @@ struct LogEarlierDaySheet: View {
                 Section {
                     DatePicker(
                         "Read on", selection: $date,
-                        in: earliest.start(in: .current)...latest.start(in: .current),
+                        in: PlanPresentation.pickerDays(from: earliest, through: latest)
+                            ?? latest.start(in: .current)...latest.start(in: .current),
                         displayedComponents: .date)
                 } footer: {
                     Text("The reading is kept on the day you read it, not today.").sectionNote()

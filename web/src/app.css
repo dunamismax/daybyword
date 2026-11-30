@@ -54,7 +54,7 @@
   }
 
   /* The reader's reference size (Settings), on top of the browser's own text
-     size; /assets/theme.js sets data-reference-size before the page paints. */
+     size; src/browser/theme.js sets data-reference-size before the page paints. */
   :root {
     --reference-scale: 1;
   }

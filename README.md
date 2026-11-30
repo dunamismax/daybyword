@@ -24,22 +24,28 @@ does not speak for any church, ministry, or publisher.
 
 ## Status
 
-**In development; nothing is ready to read with yet (2026-11-21).**
+**In development: the website and the app work, and a short beta comes
+next (2026-11-30).**
 
-- **daybyword.com is live** in development: SvelteKit serves every page
-  under a strict security policy, hidden from search engines. Plans lists
-  the catalog's first three plans, each with its own page (what it is,
-  its workload, a sample week, what it covers). A plan cannot be started
-  there yet.
-- **The iPhone and iPad app** builds and runs in the simulator with the same
-  sections. It is not yet on the App Store or in a beta.
-- **The reading rules are built** ([docs/engine.md](docs/engine.md), version 1),
-  and the three plans are Day by Word's own ([docs/plans.md](docs/plans.md)).
-- **Next:** **first light** (Phase 8): starting a plan, Today, marking,
-  reminders, and the return after missed days, on TestFlight and at
-  daybyword.com.
+- **daybyword.com is live** in development, hidden from search engines
+  until launch. You can choose among eight plans (a few questions suggest
+  up to three), start one, see today's reading, mark it read, and take that
+  back. Progress keeps the record and each plan's history, a plan's week
+  prints, and the next four weeks go to your calendar. It installs as a web
+  app and opens offline. Your progress is kept in your own browser; the
+  server keeps none of it.
+- **The iPhone and iPad app** does the same on the device, with reminders,
+  widgets, and Siri and Shortcuts. It is on TestFlight for the owner's
+  testing, and not yet on the App Store.
+- **The eight plans are Day by Word's own** ([docs/plans.md](docs/plans.md)),
+  each worked out from a documented rule and checked by the compiler. The
+  reading rules are one specification ([docs/engine.md](docs/engine.md))
+  with a Swift and a TypeScript runtime held to the same cases.
+- **Next:** fixes from a review of the code (Phase 29 in
+  [BUILD.md](BUILD.md)), a short beta with readers the owner invites, then
+  App Review and launch.
 
-## What it will do
+## What it does
 
 - **Help you choose.** A few practical questions, then two or three
   suitable plans with honest workloads, sample weeks, and the reasons each
@@ -78,21 +84,21 @@ does not speak for any church, ministry, or publisher.
 | Milestone | What it delivers |
 |---|---|
 | M0 Stack alignment | The web and server on SvelteKit and PostgreSQL, the native app kept as it is (done) |
-| M1 Foundation | References, the catalog compiler, the reading engine, and daybyword.com deployed in development |
-| M2 First light | Three plans, Today, marking, reminders, and the return flow, on TestFlight and the web |
-| M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, a beta, and launch |
+| M1 Foundation | References, the catalog compiler, the reading engine, and daybyword.com deployed in development (done) |
+| M2 First light | Three plans, Today, marking, reminders, and the return flow, on TestFlight and the web (done) |
+| M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, a beta, and launch (under way: the beta and launch remain) |
 | After 1.0 | Church calendars and historic plans, optional accounts and sync, more Bible apps, groups, and more ([docs/roadmap.md](docs/roadmap.md)) |
 
 ## Technology
 
 | Layer | Choice | In the checkout today |
 |---|---|---|
-| Web | SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS 4 on `@sveltejs/adapter-node` | Every page server-rendered, no client runtime yet (E38) |
+| Web | SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS 4 on `@sveltejs/adapter-node` | Every page server-rendered; interaction is small same-origin scripts, with no SvelteKit client runtime yet (E38, E63) |
 | Server data | PostgreSQL 18 with Drizzle ORM and reviewed SQL migrations | Public catalog data only; no reader records on the server at 1.0 |
-| Native | SwiftUI and Observation on Swift 6.4.2, iOS and iPadOS 26 or later, WidgetKit | Plans, a plan's page, starting a plan, Today and marking; a placeholder widget |
+| Native | SwiftUI and Observation on Swift 6.4.2, iOS and iPadOS 26 or later, WidgetKit | Choosing and starting a plan, Today and marking, Progress and each plan's history, reminders, widgets, Siri and Shortcuts, a printable week, and calendar export |
 | Local native data | SQLite through `ReadingData`, bundled read-only catalog | Catalog reader, and the reader's journal in one SQLite file on the device (E47) |
-| Reading rules | One specification ([docs/engine.md](docs/engine.md)), a Swift and a TypeScript runtime held to the same JSON cases | References, verse sets, workload, and civil dates in both; scheduling is specified and being built (Phase 5) |
-| Catalog | Plain-text plan sources, compiled and checked by a Swift tool that refuses unverified references and uncleared sources | No plans yet |
+| Reading rules | One specification ([docs/engine.md](docs/engine.md)), a Swift and a TypeScript runtime held to the same JSON cases | Both runtimes pass the same cases: references, verse sets, workload, civil dates, the journal, the three schedule behaviors, reminders, and the welcome back |
+| Catalog | Plain-text plan sources, compiled and checked by a Swift tool that refuses unverified references and uncleared sources | Eight original plans, each reviewed and cleared ([docs/rights-audit.md](docs/rights-audit.md)) |
 | Hosting | `daybyword-web.service` on the host's Node and PostgreSQL 18, behind its Caddy; each release checked as a candidate before it serves; nightly `pg_dump` and monthly restore checks, and the host's daily encrypted backup of the database | Live |
 
 The apps call the server only over HTTPS; nothing outside the server
@@ -105,7 +111,7 @@ the engineering reasons are in [docs/decisions.md](docs/decisions.md).
 AGENTS.md  BUILD.md  BUILD-HISTORY.md  README.md  LICENSE  Makefile
 apple/                    the iPhone and iPad app: project.yml (XcodeGen), App/, Widgets/, tests, Config/
 web/                      daybyword.com: SvelteKit routes, components, the TypeScript engine, Drizzle schema and migrations
-Packages/ReadingEngine/   the Swift engine: references, verse sets, workload, and the scheduling rules to come
+Packages/ReadingEngine/   the Swift engine: references, verse sets, workload, the journal, and the scheduling rules
 Packages/ReadingData/     SQLite wrapper, catalog reader, and the journal store for the app
 Packages/CatalogCompiler/ the `catalog` tool that builds and exports the catalog
 catalog/                  plan sources, scripture data (book registry, versification), and SOURCES.md (rights)
@@ -136,7 +142,7 @@ scripts/                  helpers behind the Makefile
 make check       # the gate before every commit: lint, web, catalog, packages, app tests, String Catalog
 make serve-web   # the SvelteKit production build at http://localhost:8080
 make run         # build, boot the newest iPhone simulator, install, and launch the app
-make check-full  # check, the engine cases in Firefox, both tours in light and dark (the web in Firefox and Chrome), and Linux
+make check-full  # check, the engine cases in Firefox, both tours in light and dark (the web in Firefox, Chrome and Safari), and Linux
 ```
 
 `make help` lists every target. Others worth knowing: `make check-web` (the

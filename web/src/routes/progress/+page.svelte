@@ -1,6 +1,6 @@
 <script lang="ts">
   // Progress on the web (BUILD.md P8.12). The page is sent with the empty
-  // state; /assets/reading.js sends this browser's journal to
+  // state; src/browser/reading.js sends this browser's journal to
   // /api/v1/progress and shows the record that comes back. Nothing is
   // stored on the server.
   import State from "#lib/components/State.svelte";

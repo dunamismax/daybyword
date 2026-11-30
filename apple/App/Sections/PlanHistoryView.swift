@@ -40,21 +40,23 @@ struct PlanHistoryView: View {
     {
         let today = library.today
         let isCalendar = plan.schedule == .dayOfMonth
+        // Nothing to offer before the plan begins (P29.1).
+        let days = enrollment.ended == nil ? PlanPresentation.pickerDays(from: enrollment.start, through: today) : nil
         return Form {
             Section {
                 Text(verbatim: plan.title)
                     .typeStyle(TypeStyle(size: 17, weight: .bold, relativeTo: .headline))
                     .foregroundStyle(Palette.text)
                     .accessibilityAddTraits(.isHeader)
-                if enrollment.ended == nil {
-                    DatePicker(
-                        "Read on", selection: $readOn,
-                        in: enrollment.start.start(in: .current)...today.start(in: .current),
-                        displayedComponents: .date)
+                if let days {
+                    DatePicker("Read on", selection: $readOn, in: days, displayedComponents: .date)
+                } else if enrollment.ended == nil {
+                    Text("This plan starts on \(PlanPresentation.dayText(enrollment.start)).")
+                        .foregroundStyle(Palette.textMuted)
                 }
             } footer: {
                 Group {
-                    if enrollment.ended == nil {
+                    if days != nil {
                         Text("Mark read keeps the reading on this date.")
                     }
                 }
@@ -67,7 +69,7 @@ struct PlanHistoryView: View {
                     let mark = enrollment.settled.first { $0.slot == slot }
                     reading(
                         slot, mark: mark, enrollment: enrollment, plan: plan, formatter: formatter,
-                        markable: mark?.state != .read && (isCalendar || mark != nil))
+                        markable: days != nil && mark?.state != .read && (isCalendar || mark != nil))
                 }
             } header: {
                 Text("Readings").sectionNote()

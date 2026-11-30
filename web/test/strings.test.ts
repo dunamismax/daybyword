@@ -121,8 +121,8 @@ describe("the settings", () => {
   });
 
   it("are kept and applied by the browser scripts under the same keys", () => {
-    const theme = read("web/static/assets/theme.js");
-    const keeper = read("web/static/assets/settings.js");
+    const theme = read("web/src/browser/theme.js");
+    const keeper = read("web/src/browser/settings.js");
     for (const setting of settings) {
       if (setting.applied) expect(theme).toContain(`"${setting.key}"`);
       expect(keeper).toContain(`"${setting.key}"`);
@@ -162,9 +162,9 @@ describe("the privacy policy's browser storage (P16.4)", () => {
   it("lists every name the code stores in the browser, and sets no cookie", () => {
     const listed = new Set(storedItems.map((item) => item.name));
     const code = [
-      read("web/static/assets/reading.js"),
-      read("web/static/assets/settings.js"),
-      read("web/static/assets/theme.js"),
+      read("web/src/browser/reading.js"),
+      read("web/src/browser/settings.js"),
+      read("web/src/browser/theme.js"),
       read("web/src/service-worker/index.ts"),
     ].join("\n");
     const keys = new Set([...code.matchAll(/"(dbw\.[a-z-]+)"/g)].map((match) => match[1]));

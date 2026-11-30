@@ -108,7 +108,9 @@ a church, tradition, or faith story to them.
    blocker, clear it or work around it, record why, and keep going.
 6. Before ending: make sure `make check` passes (and `make check-full` at a
    milestone, or before a TestFlight build or a deploy), push, update
-   BUILD.md's **Now** and Build status tables, and **replace** the Handoff
+   BUILD.md's **Now** and Build status tables, bring README.md's Status up
+   to date when what a visitor can use has changed (the repository is
+   public, and it is read first), and **replace** the Handoff
    notes with the current state (what you finished, what is half-done, what
    is blocked, and anything surprising). Keep them under 25 lines; history
    lives in Git. Then tell the owner in chat what you finished, what comes
@@ -624,8 +626,9 @@ remove an entry once it no longer applies.
   `web/test/production/` for this reason).
 - **No SvelteKit client runtime yet (E38).** SvelteKit 3.4's route
   announcer writes an inline `style` that the strict CSP refuses, so every
-  page sets `csr = false` and Settings and Copy use small same-origin
-  modules in `web/static/assets/`. When a page needs real interaction
+  page sets `csr = false` and the pages' interaction is small same-origin
+  scripts in `web/src/browser/`, which the layout links at addresses the
+  build makes from their contents (E63). When a page needs real interaction
   (P8.10), choose among E38's options; never weaken the policy.
 - **SvelteKit 3 differs from SvelteKit 2.** Private environment variables
   come from `$app/env/private` through `src/env.ts`; route parameter
@@ -663,9 +666,10 @@ remove an entry once it no longer applies.
   `Form`'s rows exist only once scrolled into view: swipe until an
   element is hittable before asserting on it.
 - **The browser pane runs the site's service worker on localhost**, which
-  serves `/assets/*.js` from its own cache until every tab closes, so a
-  rebuilt page script does not run there. Before testing one, unregister
-  the worker and clear Cache Storage in the page, then reload.
+  answers the release's own files from its cache until every tab closes.
+  Since P29.4 a page's scripts have their contents in their addresses
+  (E63), so a rebuilt script is a new file and is fetched; if a page still
+  looks stale, unregister the worker and clear Cache Storage, then reload.
 - **Web tests run on a fixed clock**, so two plans started in one test
   share a millisecond and their order in the journal is random: find a
   plan by its id or name, never by its index. The app's unit tests have

@@ -1724,3 +1724,80 @@ maintained validator is cheaper than a second runtime.
 1.0; each is tested where it can be, and the rest is recorded here so
 the next change does not undo it.
 
+### E63. The page's scripts: built files with their contents in their names
+
+*2026-11-30, agent (P29.4), revising E38's "an hour" for these files.* The
+eight small scripts a page loads (`theme.js`, `support.js`,
+`unsupported.js`, `settings.js`, `copy.js`, `print.js`, `share.js`,
+`reading.js`) moved from `web/static/assets/` to `web/src/browser/`. The
+layout imports each by address (`import url from "…/reading.js?url"`) and
+links them in the head, so Vite copies each, byte for byte, to
+`/_app/immutable/assets/<name>.<hash>.js`, where adapter-node serves it
+for a year as immutable. `build.assetsInlineLimit` is 0, so a small one is
+never turned into a `data:` address, which the policy would refuse. They
+are still plain same-origin files under `script-src 'self'`; no page loads
+SvelteKit's client runtime (E38 stands), and `tsconfig.json` leaves the
+folder out, as it does the service worker's.
+
+The service worker now fetches each release's files and pages with
+`cache: "reload"`, and answers anything under `/_app/immutable/` from its
+kept copy.
+
+**Why:** under fixed names with an hour's cache, a browser could run the
+last release's `reading.js` against this release's pages and endpoints
+for up to an hour, and worse, a new service worker filled its cache
+through the browser's HTTP cache and could keep the old script for as long
+as the release lasted, serving it first. An address made from the contents
+cannot be stale: a new page names the new file, which no cache holds
+under that name, and a script that did not change keeps its address and
+its place in the cache.
+
+**Not chosen:** a `?v=` query on the old addresses (the service worker
+then on readers' devices matches by path alone and would go on serving its
+kept copy), and a build-wide version in the address (every script would
+be fetched again after every deploy, changed or not). Bundling the scripts
+as modules through Vite waits for the roadmap's Phase 30, which replaces
+`reading.js`.
+
+### E64. A mark from a widget asks for the reminders again, in the widget extension
+
+*2026-11-30, agent (P29.3).* Every pending reminder names its plan's next
+unread reading (docs/engine.md, "Reminders", rule 7), so after any mark
+they are all out of date and today's should not arrive. The app asked the
+engine again whenever its library changed, but a widget's Mark read runs
+without the app, and its reminders stayed as they were until the app next
+came forward.
+
+Found in the Simulator (iOS 27.2): the widget's `MarkReadIntent` runs in
+the widget extension (`com.daybyword.app.widgets`), and
+`UNUserNotificationCenter.current()` there is the app's own: it listed the
+app's sixty pending requests. So the extension asks again itself. The code
+that turns the engine's reminders into notification requests, and replaces
+the pending ones, moved from the app's `ReminderScheduler` to
+`apple/Shared/ReminderRequests.swift`, which both targets build; the
+scheduler calls it, and so does the intent after its mark
+(`ReminderRequests.refresh`). The settings the reminders are made from
+(quiet hours, the most a day, snoozes, "Name the reading") stay where
+Settings keeps them, in the app's own defaults, and the scheduler copies
+them to the App Group each time it runs (`ReminderPreferences.share`), as
+"Name the reading" already was. Until the app has done that once, the
+extension leaves the reminders alone.
+
+Seen there after a mark from the Home Screen widget, the app not opened:
+59 pending requests, the first for the next day, each naming Matthew 4–5,
+where before the fix all sixty stayed, today's among them, naming
+Matthew 1–3.
+
+**Not chosen:** removing only that reading's requests by identifier (every
+later reminder would still name the reading just read); running the intent
+in the app's process (`allowedExecutionTargets` is iOS 27 and later, and
+the app supports iOS 26); moving the settings' storage to the App Group
+(Settings' `@AppStorage` would all change for no gain over a copy).
+
+**Not verified:** iOS 26, which has no simulator here: whether an
+extension there reaches the app's notification center is assumed from
+iOS 27's behaviour. If it does not, the extension's calls do nothing and
+the app corrects the reminders when it next comes forward, as before.
+Siri's and Shortcuts' mark needed no change: it runs in the app, on the
+app's library.
+

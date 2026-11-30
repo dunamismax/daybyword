@@ -156,4 +156,63 @@ private func defaults() -> UserDefaults {
     #expect(library.activeEnrollments[0].state(of: Slot(assignment: 1)) == .unread)
     // The plan began on the date the reader was shown; today is before it.
     #expect(library.activeEnrollments[0].today(library.today).status == .upcoming)
+    // History then has no days to offer for "Read on", rather than a range
+    // that ends before it starts (P29.1).
+    #expect(PlanPresentation.pickerDays(from: library.activeEnrollments[0].start, through: library.today) == nil)
+}
+
+/// A date picker's days (BUILD.md P29.1): from the first through the last,
+/// one day when they are the same, and none when the first is the later.
+@Test func aPickerOffersNoDaysBeforeAPlanBegins() throws {
+    let zone = try #require(TimeZone(identifier: "America/New_York"))
+    let (first, last) = (try CivilDate("2027-03-08"), try CivilDate("2027-03-15"))
+    let days = try #require(PlanPresentation.pickerDays(from: first, through: last, in: zone))
+    #expect(days.lowerBound == first.start(in: zone))
+    #expect(days.upperBound == last.start(in: zone))
+    let one = try #require(PlanPresentation.pickerDays(from: first, through: first, in: zone))
+    #expect(one.lowerBound == one.upperBound)
+    #expect(PlanPresentation.pickerDays(from: last, through: first, in: zone) == nil)
+}
+
+/// When the widgets ask to be drawn again (BUILD.md P29.2): the next
+/// midnight by the calendar, on an ordinary night and on both nights the
+/// clocks change. Adding 24 hours gave today's own midnight, already past,
+/// at 00:30 on the 25-hour day, and skipped a whole day at 23:30 on the eve
+/// of the 23-hour day.
+@Test(arguments: [
+    // An ordinary day.
+    ("2027-06-01", 12, 0, "2027-06-02"),
+    ("2027-06-01", 23, 59, "2027-06-02"),
+    // New York's clocks go back on 7 November 2027: a 25-hour day.
+    ("2027-11-07", 0, 30, "2027-11-08"),
+    ("2027-11-07", 23, 30, "2027-11-08"),
+    ("2027-11-06", 23, 30, "2027-11-07"),
+    // And forward on 14 March 2027: a 23-hour day.
+    ("2027-03-13", 23, 30, "2027-03-14"),
+    ("2027-03-14", 0, 30, "2027-03-15"),
+    ("2027-03-14", 23, 30, "2027-03-15"),
+])
+func theWidgetsTurnAtTheNextMidnight(date: String, hour: Int, minute: Int, next: String) throws {
+    let zone = try #require(TimeZone(identifier: "America/New_York"))
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let day = try CivilDate(date)
+    let now = try #require(
+        calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: hour, minute: minute)))
+    let turn = SharedJournal.dayAfter(now, calendar: calendar)
+    #expect(turn == (try CivilDate(next)).start(in: zone), "\(date) \(hour):\(minute)")
+    #expect(turn > now)
+}
+
+/// Where a clock change skips midnight itself, the day still turns at its
+/// first instant (Beirut's clocks went from 00:00 to 01:00 on 26 March 2023,
+/// in the time zone data that records it so).
+@Test func theWidgetsTurnWhereMidnightIsSkipped() throws {
+    let zone = try #require(TimeZone(identifier: "Asia/Beirut"))
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let now = try CivilDate("2023-03-25").start(in: zone).addingTimeInterval(20 * 3600)
+    let turn = SharedJournal.dayAfter(now, calendar: calendar)
+    #expect(turn == (try CivilDate("2023-03-26")).start(in: zone))
+    #expect(turn > now)
 }

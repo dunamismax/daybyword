@@ -998,7 +998,10 @@ for size in [widths[0], widths[widths.count - 1]] {
 // server stops, as when the reader loses their connection. Today opens with
 // its kept card and says it is offline, Mark read is kept to send later,
 // Plans opens, and a page never opened shows the offline page. With the
-// server back, the kept mark is sent and Today shows it read. Not in
+// server back, the kept mark is sent and Today shows it read. The card says
+// its mark is waiting, Copy still works, a reload offline does not offer
+// the reading again, and a waiting mark the server refuses is dropped
+// without holding back the one after it (P29.5). Not in
 // Safari: under its driver, after the flows above, the worker stays
 // installing and never takes the page, so Safari offline is checked by
 // hand at each release (docs/browsers.md).
@@ -1044,6 +1047,56 @@ if browser != "safari" {
         };
         return seen === 1;
         """, "\(at): the mark kept to send")
+    // The card says so under the reading, in the page's words; only its
+    // mark buttons are off, and Copy reference still works (P29.5).
+    let waiting = "Marked. It will be sent when you're back online."
+    let saysWaiting =
+        "document.querySelector('#today [data-mark-waiting]')?.textContent.trim() === \(literal(waiting))"
+            + " && [...document.querySelectorAll('#today .actions button[data-mark]')].every((b) => b.disabled)"
+            + " && !document.querySelector('#today button[data-copy]').disabled"
+    await driver.waitUntil("return \(saysWaiting)", "\(at): the card says its mark is waiting")
+    await driver.click("#today button[data-copy]")
+    await driver.waitUntil(
+        "return document.querySelector('#today button[data-copy]').textContent.trim() !== 'Copy reference'",
+        "\(at): Copy reference while a mark waits")
+    // Opened again offline, the kept card still shows the reading as
+    // waiting, so it cannot be marked a second time.
+    await driver.go("/today?\(monday)")
+    await driver.waitUntil("return \(saysWaiting)", "\(at): the reading still waiting after a reload offline")
+    // Two more marks wait behind it: one for a reading the plan does not
+    // have, which the server will refuse (as it refuses a mark for a plan
+    // stopped meanwhile in another tab), and then the next reading, which
+    // it will take.
+    await driver.run(
+        """
+        const open = indexedDB.open('day-by-word');
+        open.onsuccess = () => {
+          const store = open.result.transaction('pending', 'readwrite').objectStore('pending');
+          const all = store.getAll();
+          all.onsuccess = () => {
+            const real = all.result[0];
+            const ms = Number.parseInt(real.id.slice(0, 8) + real.id.slice(9, 13), 16);
+            const later = (n) => {
+              const time = (ms + n).toString(16).padStart(12, '0');
+              return time.slice(0, 8) + '-' + time.slice(8) + real.id.slice(13);
+            };
+            const next = { ...real.action, assignment: real.action.assignment + 1 };
+            store.put({ ...real, id: later(1), action: { ...real.action, assignment: 99999 } });
+            store.put({ ...real, id: later(2), action: next });
+            sessionStorage.setItem('tour.waiting', JSON.stringify([later(1), later(2)]));
+          };
+        };
+        """)
+    await driver.waitUntil(
+        """
+        const seen = window.__pending;
+        const open = indexedDB.open('day-by-word');
+        open.onsuccess = () => {
+          const count = open.result.transaction('pending').objectStore('pending').count();
+          count.onsuccess = () => { window.__pending = count.result; };
+        };
+        return seen === 3;
+        """, "\(at): three marks waiting")
     await driver.go("/plans")
     expect(await driver.run("return document.querySelector('h1')?.textContent") as? String == "Plans", "\(at): Plans")
     await driver.go("/plans/pauls-letters/week")
@@ -1056,6 +1109,21 @@ if browser != "safari" {
     await driver.waitUntil(
         "return document.querySelector('\(markRead2)') === null && document.querySelector('#today article') !== null",
         "\(at): the kept mark sent and shown read")
+    await driver.waitUntil(
+        """
+        const seen = window.__sent;
+        const [refused, taken] = JSON.parse(sessionStorage.getItem('tour.waiting'));
+        const open = indexedDB.open('day-by-word');
+        open.onsuccess = () => {
+          const read = open.result.transaction(['events', 'pending']);
+          const kept = read.objectStore('events').getAllKeys();
+          const left = read.objectStore('pending').count();
+          read.oncomplete = () => {
+            window.__sent = left.result === 0 && !kept.result.includes(refused) && kept.result.includes(taken);
+          };
+        };
+        return seen === true;
+        """, "\(at): the refused mark dropped and the one after it sent")
 }
 
 await driver.end()

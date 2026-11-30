@@ -82,6 +82,25 @@ async function page(server: Running, path: string): Promise<string> {
   return (await fetch(`${server.base}${path}`)).text();
 }
 
+/** The page's scripts (web/src/browser/), which the layout links on every page. */
+const pageScripts = [
+  "theme",
+  "support",
+  "unsupported",
+  "settings",
+  "copy",
+  "print",
+  "share",
+  "reading",
+] as const;
+
+/** The address the build gave one of the page's scripts, read from a page (P29.4). */
+function scriptAddress(html: string, name: (typeof pageScripts)[number]): string {
+  const found = new RegExp(`src="(/_app/immutable/assets/${name}\\.[\\w-]{8,}\\.js)"`).exec(html);
+  if (!found?.[1]) throw new Error(`the page does not link ${name}.js`);
+  return found[1];
+}
+
 function title(html: string): string | undefined {
   return /<title>([^<]*)<\/title>/.exec(html)?.[1]?.replaceAll("&amp;", "&");
 }
@@ -327,7 +346,8 @@ describe("the production server", () => {
       "/",
       "/settings",
       "/up",
-      "/assets/theme.js",
+      scriptAddress(await page(production, "/"), "theme"),
+      "/assets/images/mark.svg",
       "/no-such-page",
       "/api/v1/x",
     ]) {
@@ -435,8 +455,14 @@ describe("the shell every page shares", () => {
       expect(body.split("aria-current").length).toBeLessThanOrEqual(2);
       expect(body).toContain("not affiliated with any church or denomination");
       // The old-browser notice starts hidden, with a copy for JavaScript turned off (D30).
-      expect(html).toContain('<script type="module" src="/assets/support.js"></script>');
-      expect(html).toContain('<script nomodule defer src="/assets/unsupported.js"></script>');
+      expect(html).toContain(
+        `<script type="module" src="${scriptAddress(html, "support")}"></script>`,
+      );
+      expect(html).toMatch(
+        new RegExp(
+          `<script nomodule(="")? defer(="")? src="${scriptAddress(html, "unsupported")}"></script>`,
+        ),
+      );
       expect(body).toMatch(/id="browser-notice" role="note" hidden(="")?>/);
       expect(body).toContain("<noscript>");
     });
@@ -635,7 +661,7 @@ describe("the interface text", () => {
   });
 
   it("offers each plan's link to share, shown only when the script can run it (P15.4)", async () => {
-    expect(await page(production, "/")).toContain('<script type="module" src="/assets/share.js">');
+    const share = scriptAddress(await page(production, "/"), "share");
     for (const plan of releaseCatalog().plans) {
       const html = await page(production, `/plans/${plan.id}`);
       const button = /<button[^>]*data-share=[^>]*>([^<]*)<\/button>/.exec(html);
@@ -647,7 +673,7 @@ describe("the interface text", () => {
       );
     }
     // The script names no interface words of its own (docs/web.md).
-    const script = await (await fetch(`${production.base}/assets/share.js`)).text();
+    const script = await (await fetch(`${production.base}${share}`)).text();
     expect(script.replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/"[A-Z][a-z]+ [a-z]+/);
   });
 });
@@ -881,6 +907,39 @@ describe("the installable web app (P15.1)", () => {
   });
 });
 
+describe("the page's scripts (P29.4)", () => {
+  it("are linked on every page at addresses made from their contents, kept for a year", async () => {
+    const home = await page(production, "/");
+    for (const path of ["/today", "/plans", "/settings", "/offline", "/no-such-page"]) {
+      const html = await page(production, path);
+      for (const name of pageScripts) {
+        expect(scriptAddress(html, name), `${name} on ${path}`).toBe(scriptAddress(home, name));
+      }
+      // Nothing is linked by a fixed name, which a browser could keep past a release.
+      expect(html, path).not.toMatch(/<script[^>]* src="\/assets\//);
+      expect(html, path).not.toMatch(/<script[^>]* src="data:/);
+    }
+    for (const name of pageScripts) {
+      const response = await fetch(`${production.base}${scriptAddress(home, name)}`);
+      expect(response.status, name).toBe(200);
+      expect(response.headers.get("content-type"), name).toBe("text/javascript");
+      expect(response.headers.get("cache-control"), name).toMatch(/max-age=31536000.*immutable/);
+      // The file is the source, byte for byte: its address changes when it
+      // does, and not otherwise.
+      expect(await response.text(), name).toBe(
+        readFileSync(new URL(`../../src/browser/${name}.js`, import.meta.url), "utf8"),
+      );
+    }
+    // theme.js runs before the page paints: a classic script, first.
+    expect(home.indexOf(scriptAddress(home, "theme"))).toBeLessThan(
+      home.indexOf(scriptAddress(home, "support")),
+    );
+    expect(home).toContain(`<script src="${scriptAddress(home, "theme")}"></script>`);
+    // The old fixed names are gone.
+    expect((await fetch(`${production.base}/assets/reading.js`)).status).toBe(404);
+  });
+});
+
 describe("the web offline (P15.2)", () => {
   it("keeps the pages a reader opens offline and the build's files they link to, never the compute endpoints", async () => {
     const worker = await (await fetch(`${production.base}/service-worker.js`)).text();
@@ -889,6 +948,9 @@ describe("the web offline (P15.2)", () => {
     }
     expect(worker).toContain("/_app");
     expect(worker).toContain("/api/");
+    // Each release's files and pages are fetched past the browser's HTTP
+    // cache, so a new release never keeps the last one's copy (P29.4).
+    expect(worker).toMatch(/cache:\s*["`']reload["`']/);
   });
 
   it("serves the offline page in the site's own words, with its stylesheet at an absolute path", async () => {
