@@ -17,11 +17,11 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0 under way: daybyword.com serves 44d807c; TestFlight build 155 (0.1.0, 44d807c) uploaded 2026-11-22; build 143 before it, which the owner tested and found working. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5 (P15.2, P15.4, P15.5, P15.6; P15.1a done). Phase 29 (a code review's fixes, D43; added 2026-11-30): 6 of 15 (P29.1–P29.6; Part A's P29.7 and P29.8 are open). |
+| **Phase** | M3 Version 1.0 under way: daybyword.com serves bde8180 (2026-11-30); TestFlight build 155 (0.1.0, 44d807c) uploaded 2026-11-22, without Phase 29's fixes; build 143 before it, which the owner tested and found working. Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5 (P15.2, P15.4, P15.5, P15.6; P15.1a done). Phase 29 (a code review's fixes, D43; added 2026-11-30): 6 of 15 (P29.1–P29.6; Part A's P29.7 and P29.8 are open). |
 | **Next item** | **P29.7** (dispatch the CI workflow and record each job), then Phase 29's Part B (**P29.9** to P29.12; P29.13 on release day) before P18.4, and Part C during the beta. **A new TestFlight build** is needed before beta readers have P29.1 to P29.3 (build 155 does not have them; `make archive`, `make testflight`, docs/release.md). **P18.3**, the beta, which the owner starts (D36); then P18.4 (App Review, with the owner's go-ahead), P18.5 and P18.7 on release day; in Phase 17 only P17.1b and P17.9 remain, both waiting on the owner with a device. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it (D38's letters come with their plans, after 1.0) |
 | **Waiting on the owner** | **P29.8**: approve the sentence drafted under P29.8 for the privacy policy, about the POST limit, or give other words. **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 44d807c (deployed 2026-11-22, with the 4M body limit): the legal pages, Phase 17's work, P18.1 and P18.9 are live. TestFlight has build 155 from the same commit. |
+| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves bde8180 (deployed 2026-11-30): Phase 29's web fixes are live (the page's scripts at content addresses, P29.4; marks made offline, P29.5; History before a plan begins). TestFlight still has build 155 from 44d807c, without the app's fixes (P29.1 to P29.3). |
 | **Last updated** | 2026-11-30 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
@@ -647,9 +647,10 @@ finished or an item points there.
 - **One correction to the review's check:** the server takes a second mark
   for a reading already read (it is another event); it refuses only a
   mark that can mean nothing. P29.5 (d) says so now.
-- **Readers have these only after:** a deploy (the web: P29.4, P29.5, and
-  History's date field) and a new TestFlight build (the app: P29.1 to
-  P29.3; build 155 lacks them). **Now** says which was done.
+- **Deployed:** daybyword.com serves bde8180 (2026-11-30); the candidate,
+  the live port, the public check and the other sites all passed. **Not
+  done: a new TestFlight build.** The app's fixes (P29.1 to P29.3) reach
+  beta readers only with one (`make archive`, `make testflight`).
 - **Not verified:** P29.3 on iOS 26 (no simulator) and on a Lock Screen;
   the widget's own redraw after Mark read lags in the Simulator, as P12.2a
   found.
