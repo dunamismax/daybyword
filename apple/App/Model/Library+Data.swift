@@ -25,10 +25,11 @@ extension Library {
 struct ReadingRecord {
     let data: Data
 
-    /// Writes the record to a temporary file named for the reader, for the
-    /// share sheet, and returns its address.
+    /// Writes the record to a file among the app's shared files, for the
+    /// share sheet, and returns its address. Written only when the reader
+    /// asks for the export (BUILD.md P29.10).
     func file() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appending(path: "Day by Word reading record.json")
+        let url = try SharedFiles.url(named: "Day by Word reading record.json")
         try data.write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }

@@ -81,6 +81,37 @@ async function post(path, body) {
   return response.json();
 }
 
+// MARK: Arriving without a jolt (P29.11)
+
+const root = document.documentElement;
+
+/** Whether theme.js found, before the page painted, that this browser holds a record. */
+const holdsRecord = () => root.dataset.record !== undefined;
+
+/** The mark was stale (the record is gone): the empty state shows again. */
+function forgetRecord() {
+  delete root.dataset.record;
+  try {
+    localStorage.removeItem("dbw.today-ahead");
+  } catch {
+    // Nothing kept there.
+  }
+}
+
+/**
+ * Says what an action did in the page's one status line, which a screen
+ * reader announces; the views themselves are replaced after each action and
+ * are not live regions, so the whole card is not read out again.
+ */
+function say(sentence) {
+  const status = document.querySelector("[data-said]");
+  if (!status || !sentence) return;
+  status.textContent = "";
+  requestAnimationFrame(() => {
+    status.textContent = sentence;
+  });
+}
+
 /** Asks for the events an action makes, and keeps them. */
 async function act(action) {
   const answer = await post("/api/v1/events", {
@@ -90,6 +121,13 @@ async function act(action) {
     action,
   });
   await keep(answer.events);
+  // This browser now holds a record: Today and Progress show their loading
+  // words, not the empty state, until Today's cards are kept (theme.js).
+  try {
+    if (!localStorage.getItem("dbw.today-ahead")) localStorage.setItem("dbw.today-ahead", "{}");
+  } catch {
+    // Without storage the empty state may show for a moment.
+  }
   // The last thing done in this tab, so Today can offer to take it back
   // (the app's Undo banner); it lasts only as long as the tab.
   try {
@@ -261,7 +299,10 @@ async function showToday() {
     if (offlineNotice) offlineNotice.hidden = true;
   } catch (error) {
     const kept = keptFor(today());
-    if (!kept) throw error;
+    if (!kept) {
+      todayView.querySelector("[data-loading]")?.setAttribute("hidden", "");
+      throw error;
+    }
     todayView.innerHTML = kept;
     if (offlineNotice) offlineNotice.hidden = false;
   }
@@ -294,7 +335,13 @@ async function showWaiting() {
 
 async function showTodayOnline() {
   const journal = await events();
-  if (journal.length === 0) return;
+  if (journal.length === 0) {
+    if (holdsRecord()) {
+      forgetRecord();
+      todayView.innerHTML = sentToday;
+    }
+    return;
+  }
   const answer = await post("/api/v1/today", {
     events: journal,
     today: today(),
@@ -313,7 +360,17 @@ async function showTodayOnline() {
   keepAhead(answer);
 }
 
+/** Today as the server sent it: the empty state, and the loading words. */
+const sentToday = todayView?.innerHTML ?? "";
+
 if (todayView) {
+  // A browser holding a record shows today's kept cards at once, if it has
+  // them, rather than the loading words (P29.11).
+  const keptToday = holdsRecord() ? keptFor(today()) : undefined;
+  if (keptToday) {
+    todayView.innerHTML = keptToday;
+    showWaiting().catch(() => {});
+  }
   sendPending()
     .catch(() => 0)
     .then(() => showToday())
@@ -389,6 +446,11 @@ if (todayView) {
       }
       show(todayProblem, "");
       await showToday();
+      say(
+        document
+          .getElementById(`last-mark-${button.dataset.enrollment ?? ""}`)
+          ?.textContent?.trim(),
+      );
       keepFocus(
         todayView,
         pressed,
@@ -430,6 +492,7 @@ if (todayView) {
         }
         button.disabled = false;
         await showWaiting();
+        say(todayView.dataset.markWaiting);
         if (offlineNotice) offlineNotice.hidden = false;
         return;
       }
@@ -446,7 +509,10 @@ const progressView = document.getElementById("progress");
 /** Shows Progress for the record in this browser, keeping open any History the reader opened. */
 async function showProgress() {
   const journal = await events();
-  if (journal.length === 0) return;
+  if (journal.length === 0) {
+    if (holdsRecord()) forgetRecord();
+    return;
+  }
   const open = [...progressView.querySelectorAll("details[data-history][open]")].map(
     (details) => details.dataset.history,
   );
@@ -465,7 +531,12 @@ async function showProgress() {
 
 if (progressView) {
   showProgress().catch(() => {
-    // Progress stays as sent; Today says when something cannot be reached.
+    // Without an answer, a browser holding a record says it is offline in
+    // place of the loading words; one without keeps the empty state.
+    if (!holdsRecord()) return;
+    progressView.querySelector("[data-loading]")?.setAttribute("hidden", "");
+    const offline = document.querySelector("[data-progress-offline]");
+    if (offline) offline.hidden = false;
   });
 
   // History (P11.5): mark a reading read on the date chosen above it, take
@@ -505,6 +576,14 @@ if (progressView) {
         });
       }
       await showProgress();
+      // The plan's newest change says what was done ("Paused from …").
+      say(
+        progressView
+          .querySelector(
+            `details[data-history="${CSS.escape(button.dataset.enrollment ?? "")}"] [data-changes] li`,
+          )
+          ?.textContent?.trim(),
+      );
       keepFocus(
         progressView,
         pressed,
@@ -659,6 +738,7 @@ if (yourData) {
     if (!window.confirm(yourData.dataset.deleteConfirm)) return;
     await transact("readwrite", (events) => events.clear());
     await transact("readwrite", (pending) => pending.clear(), pendingStore);
+    delete root.dataset.record;
     try {
       localStorage.removeItem("dbw.today-ahead");
       sessionStorage.removeItem("dbw.last-action");

@@ -16,6 +16,11 @@ enum ShareSheet {
             top = presented
         }
         let controller = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        // The file was written for this sheet alone; it goes when the sheet
+        // closes, shared or not (BUILD.md P29.10).
+        controller.completionWithItemsHandler = { _, _, _, _ in
+            try? FileManager.default.removeItem(at: file)
+        }
         // On iPad the share sheet is a popover, here from the middle of the
         // screen with no arrow.
         if let popover = controller.popoverPresentationController {

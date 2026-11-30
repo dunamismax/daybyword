@@ -51,6 +51,12 @@ The home page, Plans and each plan's page carry a description and a link
 preview (Open Graph) naming their daybyword.com address and an image from
 the owner's files: a plan's own (`/assets/images/plans/<id>.jpg`) where one
 was delivered, the site's (`/assets/images/share.png`) otherwise (P9.9).
+Every public page (those in the sitemap) also names its one address in a
+`<link rel="canonical">`, its daybyword.com path without any query such as
+`?today=`, and asks for a large preview (`twitter:card`
+`summary_large_image`, for an image at least 300 pixels wide and half
+again as wide as it is tall; `summary` otherwise) (P29.12). A reader's own
+pages (Today, Progress, Settings) carry neither.
 
 The browser's compute endpoints, which take the journal this browser
 keeps as JSON and store nothing (E52): `POST /api/v1/today` (Today's

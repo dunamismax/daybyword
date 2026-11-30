@@ -73,33 +73,88 @@ const { handler } = (await import(new URL("./build/handler.js", import.meta.url)
   handler: Handler;
 };
 
-// A limit on POSTs (BUILD.md P17.7; docs/decisions.md E62): the form
+// A limit on POSTs (BUILD.md P17.7, P29.9; docs/decisions.md E62): the form
 // actions and the compute API each fold a reader's whole record, so one
 // client may post at most DBW_POST_LIMIT times a minute (240, far above a
 // reader's pace), and is then answered 429 until the minute ends. A client
-// is its address as Caddy forwards it (or the socket's, straight to this
-// port), kept only in this process's memory, salted and hashed, for the
-// minute it counts; it is never logged or written anywhere.
-const postLimit = Number(process.env["DBW_POST_LIMIT"] ?? "240");
+// is kept only in this process's memory, salted and hashed, for the minute
+// it counts; it is never logged or written anywhere.
+function positiveWhole(name: string, fallback: number): number {
+  const given = process.env[name];
+  if (given === undefined) return fallback;
+  if (!/^[1-9]\d*$/.test(given.trim())) {
+    // A limit that is not a number would turn the limit off (count > NaN is never true).
+    console.error(`${name} must be a positive whole number, not "${given}"`);
+    process.exit(1);
+  }
+  return Number(given.trim());
+}
+const postLimit = positiveWhole("DBW_POST_LIMIT", 240);
+// The table holds at most DBW_POST_CLIENTS clients at once. A client not
+// already in it while it is full (only a flood from that many addresses in
+// one minute fills it) is served without being counted: memory stays
+// bounded, and readers are not refused for a crowd they are not part of.
+const clientCap = positiveWhole("DBW_POST_CLIENTS", 100_000);
 const minute = 60_000;
 const salt = randomBytes(16);
 const posts = new Map<string, { since: number; count: number }>();
-setInterval(() => {
-  const now = Date.now();
+function forgetPast(now: number): void {
   for (const [client, window] of posts) if (now - window.since >= minute) posts.delete(client);
-}, minute).unref();
+}
+setInterval(() => forgetPast(Date.now()), minute).unref();
+
+/**
+ * The address a request came from. On the host Caddy sets X-Forwarded-For to
+ * the address it saw (it trusts no proxy before it, so it drops any a client
+ * sent); behind a proxy Caddy trusted, it would append that address, so the
+ * last entry is always the one Caddy attests, and earlier ones are the
+ * sender's own claim. Straight to this port (make serve-web, the tests) it is
+ * the socket's.
+ */
+function sender(request: IncomingMessage): string {
+  const forwarded = request.headers["x-forwarded-for"];
+  const last = typeof forwarded === "string" ? forwarded.split(",").at(-1)?.trim() : undefined;
+  return last || request.socket.remoteAddress || "";
+}
+
+/**
+ * The client an address counts as: an IPv4 address itself (an IPv4-mapped
+ * IPv6 address as its IPv4), and an IPv6 address by its /64, the block one
+ * network is given, so a new address for each request is still one client.
+ */
+export function clientOf(address: string): string {
+  const plain = address
+    .replace(/^\[|\]$/g, "")
+    .replace(/%.*$/, "")
+    .toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(plain);
+  if (mapped?.[1]) return mapped[1];
+  if (!plain.includes(":")) return plain;
+  const [head = "", tail] = plain.split("::");
+  const front = head === "" ? [] : head.split(":");
+  const back = tail === undefined || tail === "" ? [] : tail.split(":");
+  const groups = [
+    ...front,
+    ...Array<string>(Math.max(0, 8 - front.length - back.length)).fill("0"),
+    ...back,
+  ];
+  return `${groups
+    .slice(0, 4)
+    .map((group) => (Number.parseInt(group, 16) || 0).toString(16))
+    .join(":")}::/64`;
+}
 
 function overTheLimit(request: IncomingMessage): boolean {
   if (request.method !== "POST") return false;
-  const forwarded = request.headers["x-forwarded-for"];
-  const address =
-    (typeof forwarded === "string" ? forwarded.split(",")[0]?.trim() : undefined) ??
-    request.socket.remoteAddress ??
-    "";
-  const client = createHash("sha256").update(salt).update(address).digest("base64url");
+  const client = createHash("sha256")
+    .update(salt)
+    .update(clientOf(sender(request)))
+    .digest("base64url");
   const now = Date.now();
   let window = posts.get(client);
   if (!window || now - window.since >= minute) {
+    if (!window && posts.size >= clientCap) forgetPast(now);
+    if (!window && posts.size >= clientCap) return false;
     window = { since: now, count: 0 };
     posts.set(client, window);
   }
@@ -157,6 +212,20 @@ const host = process.env["HOST"] ?? "127.0.0.1";
 const port = Number(process.env["PORT"] ?? "3000");
 const server = createServer(serve);
 server.listen(port, host, () => console.log(`listening on http://${host}:${port}`));
+// On shutdown, once the last request is answered, the hooks close the
+// catalog's database pool on adapter-node's own event, which its standalone
+// server emits too; this wrapper reaches the pool only through the build.
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.on(signal, () => server.close(() => process.exit(0)));
+  process.on(signal, () => {
+    server.closeIdleConnections();
+    server.close(() => {
+      (process.emit as (event: string, ...args: unknown[]) => boolean)(
+        "sveltekit:shutdown",
+        signal,
+      );
+      // The process ends when the pool has closed; a pool that hangs is cut off.
+      process.exitCode = 0;
+      setTimeout(() => process.exit(0), 5_000).unref();
+    });
+  });
 }

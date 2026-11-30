@@ -1,6 +1,7 @@
 import Foundation
 import ReadingData
 import ReadingEngine
+import SwiftUI
 import Testing
 
 @testable import DayByWord
@@ -211,4 +212,45 @@ private let gospels = PlanID("gospels-at-your-pace")!
     try library.deleteEverything()
     #expect(library.journal?.events.isEmpty == true)
     #expect(library.activeEnrollments.isEmpty)
+}
+
+/// Opening Settings writes no file: the record is written only when Export
+/// is pressed (BUILD.md P29.10).
+@MainActor
+@Test func openingSettingsWritesNoFile() async throws {
+    let library = try library()
+    try library.start(
+        .init(plan: gospels, version: 1, behavior: .pace, start: library.today, readingDays: [1, 2, 3, 4, 5]))
+    SharedFiles.removeAll()
+    let old = FileManager.default.temporaryDirectory.appending(path: "Day by Word reading record.json")
+    try? FileManager.default.removeItem(at: old)
+
+    let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+    let window = UIWindow(windowScene: scene)
+    window.rootViewController = UIHostingController(
+        rootView: SettingsView().environment(library).environment(ReminderScheduler(library: library)))
+    window.makeKeyAndVisible()
+    window.layoutIfNeeded()
+    try await Task.sleep(for: .seconds(1))
+
+    #expect(SharedFiles.present.isEmpty)
+    #expect(!FileManager.default.fileExists(atPath: old.path))
+    window.isHidden = true
+}
+
+/// Delete everything removes the files written for sharing too (P29.10).
+@MainActor
+@Test func deletingEverythingRemovesTheSharedFiles() throws {
+    let library = try library()
+    try library.start(
+        .init(plan: gospels, version: 1, behavior: .pace, start: library.today, readingDays: [1, 2, 3, 4, 5]))
+    SharedFiles.removeAll()
+    let record = try library.export().file()
+    let calendar = try CalendarFile.file([], plan: "Gospels at your pace", time: nil, now: library.now)
+    #expect(
+        Set(SharedFiles.present.map(\.lastPathComponent)) == [record.lastPathComponent, calendar.lastPathComponent])
+
+    try library.deleteEverything()
+    #expect(SharedFiles.present.isEmpty)
+    #expect(!FileManager.default.fileExists(atPath: record.path))
 }

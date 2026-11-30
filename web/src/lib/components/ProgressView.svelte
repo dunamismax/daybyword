@@ -131,7 +131,7 @@
             {/each}
           </ol>
           <h4 class="mt-m mb-xs">{text("history.changes")}</h4>
-          <ol class="m-0 list-none p-0">
+          <ol class="m-0 list-none p-0" data-changes>
             {#each plan.changes as change, index (index)}
               <li class="border-t border-line py-xs">{change}</li>
             {/each}

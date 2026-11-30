@@ -108,6 +108,8 @@ describe("the link check (P16.9)", () => {
       }
       // Every file the page loads is the site's own, and answers.
       for (const [tag] of html.matchAll(loading)) {
+        // The canonical link names the page's own public address and loads nothing (P29.12).
+        if (/^<link\b[^>]*\srel="canonical"/.test(tag)) continue;
         for (const [, value] of tag.matchAll(loadedFrom)) {
           for (const file of (value ?? "")
             .split(",")

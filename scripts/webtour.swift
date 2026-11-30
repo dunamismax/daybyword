@@ -833,9 +833,32 @@ expect(
 // back at the top of the page with the buttons it pressed gone.
 let monday = "today=2027-01-04"
 await driver.run("localStorage.clear(); indexedDB.deleteDatabase('day-by-word')")
+// Without a record, Today and Progress show the empty state at once, and
+// with one, never: the loading words or the cards (P29.11).
+let shownEmpty =
+    "!document.documentElement.hasAttribute('data-record')"
+    + " && [...document.querySelectorAll('[data-without-record]')].every((e) => getComputedStyle(e).display !== 'none')"
+    + " && [...document.querySelectorAll('[data-with-record]')].every((e) => getComputedStyle(e).display === 'none')"
+let neverEmpty =
+    "document.documentElement.dataset.record === 'kept'"
+    + " && [...document.querySelectorAll('[data-without-record]')].every((e) => getComputedStyle(e).display === 'none')"
+for path in ["/today", "/progress"] {
+    await driver.go("\(path)?\(monday)")
+    expect(await driver.run("return \(shownEmpty)") as? Bool == true, "\(path): no empty state without a record")
+}
 await driver.go("/plans/gospels-at-your-pace/start?\(monday)")
 await driver.click("#start-plan button[type=submit]")
 await driver.waitUntil("return location.pathname === '/today'", "the plan to start")
+for path in ["/today", "/progress"] {
+    await driver.go("\(path)?\(monday)")
+    expect(await driver.run("return \(neverEmpty)") as? Bool == true, "\(path): the empty state shown with a record")
+}
+// Only the status line is live, not the views it replaces (P29.11).
+expect(
+    await driver.run(
+        "return document.querySelectorAll('[aria-live]:not([data-finish-preview])').length === 0"
+            + " && document.querySelectorAll('[role=status][data-said]').length === 1") as? Bool == true,
+    "Progress: a live region other than the status line")
 await driver.go("/today?\(monday)")
 let markRead = "#today button[data-mark=completed]:not([data-earlier-for])"
 await driver.waitUntil("return document.querySelector('\(markRead)') !== null", "Today's card")
@@ -847,6 +870,12 @@ expect(
         "return document.getElementById(document.activeElement.getAttribute('aria-describedby'))?.textContent ?? ''")
         as? String == "Marked Matthew 1–3 read.",
     "keyboard: Undo does not name the reading it takes back")
+await driver.waitUntil(
+    "return document.querySelector('[data-said]')?.textContent === 'Marked Matthew 1–3 read.'",
+    "the status line says what Mark read did")
+expect(
+    await driver.run("return document.querySelectorAll('[aria-live]').length === 0") as? Bool == true,
+    "Today: a live region other than the status line")
 await driver.press(.enter)
 await driver.waitUntil("return document.activeElement.matches('\(markRead)')", "focus on Mark read after Undo")
 // History marks a calendar plan's days (a sequence plan's next reading is
@@ -1030,6 +1059,11 @@ if browser != "safari" {
 
     server.terminate()
     server.waitUntilExit()
+    // Progress offline, with a record: it says so, never the empty state (P29.11).
+    await driver.go("/progress?\(monday)")
+    await driver.waitUntil(
+        "return !document.querySelector('[data-progress-offline]').hidden && \(neverEmpty)",
+        "\(at): Progress says it is offline, not empty")
     await driver.go("/today?\(monday)")
     await driver.waitUntil(
         "return document.querySelector('\(markRead2)') !== null && !document.querySelector('[data-today-offline]').hidden",

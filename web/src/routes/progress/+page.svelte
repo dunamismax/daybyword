@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Progress on the web (BUILD.md P8.12). The page is sent with the empty
-  // state; src/browser/reading.js sends this browser's journal to
+  // Progress on the web (BUILD.md P8.12, P29.11). The page is sent with the
+  // empty state, and loading words that a browser holding a record shows
+  // instead; src/browser/reading.js sends this browser's journal to
   // /api/v1/progress and shows the record that comes back. Nothing is
   // stored on the server.
   import State from "#lib/components/State.svelte";
@@ -13,8 +14,15 @@
 </svelte:head>
 
 <h1 class="mb-l">{text("section.progress")}</h1>
-<div id="progress" aria-live="polite">
-  <div class="card">
+<!-- What an action in History did, in one sentence, for a screen reader
+     (BUILD.md P29.11). -->
+<p class="sr-only" role="status" data-said></p>
+<div class="card mb-m" role="status" data-progress-offline hidden>
+  <p class="my-0 font-semibold">{text("component.offline-title")}</p>
+</div>
+<div id="progress">
+  <p class="card text-text-muted" data-with-record data-loading>{text("component.loading")}</p>
+  <div class="card" data-without-record>
     <State
       state={{
         kind: "empty",

@@ -172,6 +172,8 @@ final class Library {
     func deleteEverything() throws {
         guard let store else { throw LibraryError.unavailable }
         try store.deleteEverything()
+        // The record, a week's PDF or a calendar file a share sheet left (P29.10).
+        SharedFiles.removeAll()
         reload()
     }
 

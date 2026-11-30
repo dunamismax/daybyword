@@ -104,9 +104,9 @@ enum WeekPDF {
         Locale.current.measurementSystem == .us ? CGSize(width: 612, height: 792) : CGSize(width: 595, height: 842)
     }
 
-    /// Writes the checklist to a PDF in the temporary folder and returns it.
+    /// Writes the checklist to a PDF among the app's shared files and returns it.
     static func file(_ checklist: WeekChecklist, named name: String, page: CGSize = pageSize) throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appending(path: "\(name).pdf")
+        let url = try SharedFiles.url(named: "\(name).pdf")
         var box = CGRect(origin: .zero, size: page)
         guard let context = CGContext(url as CFURL, mediaBox: &box, nil) else { throw WeekPDFError.cannotWrite }
         let width = page.width - 2 * margin

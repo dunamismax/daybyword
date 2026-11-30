@@ -1078,6 +1078,9 @@
     "The readings are spread over the days ahead." : {
 
     },
+    "The record could not be exported: %@" : {
+
+    },
     "the reminder" : {
 
     },

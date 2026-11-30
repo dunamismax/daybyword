@@ -1720,6 +1720,25 @@ maintained validator is cheaper than a second runtime.
   locked; files the reader exports or adds to a calendar are written with
   complete protection.
 
+*Hardened 2026-11-30 (agent, P29.9).* `DBW_POST_LIMIT` (and the new
+`DBW_POST_CLIENTS`) must be positive whole numbers, or the server refuses
+to start: a limit of `NaN` had silently turned the limit off. The table of
+clients holds at most `DBW_POST_CLIENTS` (100,000) at once; while it is
+full, a client not already in it is served uncounted, so memory stays
+bounded and readers are not refused for a flood from many addresses (which
+a per-address limit cannot stop anyway). The client is the **last** entry
+of `X-Forwarded-For`: Caddy 2.11 on the host has no `trusted_proxies`, so
+it replaces any header a client sent with the address it saw (checked on
+the host, 2026-11-30), and behind a proxy it trusted it would append that
+address, so the last entry is always Caddy's and earlier ones are the
+sender's claim; no change to the site file was needed. An IPv6 client
+counts by its /64 and an IPv4-mapped address as its IPv4. On SIGINT and
+SIGTERM `server.ts` closes the listener and, once the last request is
+answered, emits adapter-node's own `sveltekit:shutdown` event, on which
+`hooks.server.ts` closes both database pools (the catalog's and the health
+check's); a pool that hangs is cut off after five seconds. Production tests
+cover each.
+
 **Why:** these are the checks a small, account-free service needs at
 1.0; each is tested where it can be, and the rest is recorded here so
 the next change does not undo it.

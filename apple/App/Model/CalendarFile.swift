@@ -41,11 +41,11 @@ enum CalendarFile {
         }
     }
 
-    /// The file for one plan, written to the temporary folder to share.
+    /// The file for one plan, written among the app's shared files to share.
     static func file(_ events: [Event], plan: String, time: WallTime?, now: Date) throws -> URL {
         let text = text(
             events, stamp: now.formatted(.iso8601), time: time?.description, description: description)
-        let url = FileManager.default.temporaryDirectory.appending(path: "\(plan).ics")
+        let url = try SharedFiles.url(named: "\(plan).ics")
         try Data(text.utf8).write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }

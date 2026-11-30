@@ -60,6 +60,9 @@
     content={tokens.color.background.dark}
   />
   {#if share}
+    <!-- The page's one address, never with a query such as ?today= (BUILD.md
+         P29.12); a large preview where the image is wide enough for one. -->
+    <link rel="canonical" href="{siteOrigin}{share.path}" />
     <meta name="description" content={share.description} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={text("site.name")} />
@@ -69,6 +72,12 @@
     <meta property="og:image" content="{siteOrigin}{share.image.path}" />
     <meta property="og:image:width" content={String(share.image.width)} />
     <meta property="og:image:height" content={String(share.image.height)} />
+    <meta
+      name="twitter:card"
+      content={share.image.width >= 300 && share.image.width >= 1.5 * share.image.height
+        ? "summary_large_image"
+        : "summary"}
+    />
   {/if}
 </svelte:head>
 

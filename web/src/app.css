@@ -225,3 +225,12 @@
     }
   }
 }
+
+/* Before the page paints, theme.js marks a browser that holds a reading
+   record (data-record); Today and Progress then show their loading words,
+   never the empty state, until reading.js has the answer (BUILD.md P29.11).
+   Unlayered, so no utility overrides it. */
+:root[data-record] [data-without-record],
+:root:not([data-record]) [data-with-record] {
+  display: none;
+}

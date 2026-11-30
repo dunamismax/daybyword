@@ -5,6 +5,15 @@
 // worked out and never kept (D39, E52); those answers say `no-store`
 // themselves, and nothing a page's GET returns is private.
 import type { Handle } from "@sveltejs/kit/hooks";
+import { closeCatalog } from "#lib/server/catalog/read.ts";
+import { closeReadiness } from "#lib/server/db/ready.ts";
+
+// adapter-node's server, and server.ts on the host, emit this once the last
+// request is answered (BUILD.md P29.9): close the database pools, the
+// catalog's and the health check's.
+(process.once as (event: string, listener: () => void) => unknown)("sveltekit:shutdown", () => {
+  void Promise.all([closeCatalog(), closeReadiness()]);
+});
 
 const routeHeader = "x-dbw-route";
 

@@ -82,8 +82,6 @@ struct SettingsView: View {
     @Environment(Library.self) private var library
     @State private var confirmingDelete = false
     @State private var failure: String?
-    /// The reading record, written out when Settings opens, for the share sheet.
-    @State private var exportFile: URL?
 
     var body: some View {
         NavigationStack {
@@ -173,8 +171,12 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    if let exportFile {
-                        Button("Export my reading record") { ShareSheet.present(exportFile) }
+                    // Written only when asked for, and removed when the sheet closes (P29.10).
+                    Button("Export my reading record") {
+                        do { ShareSheet.present(try library.export().file()) } catch {
+                            failure = String(
+                                localized: "The record could not be exported: \(String(describing: error))")
+                        }
                     }
                     Button("Delete everything on this device", role: .destructive) { confirmingDelete = true }
                     if let failure {
@@ -226,7 +228,6 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Palette.background)
-            .task(id: library.journal?.events.count) { exportFile = try? library.export().file() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             // A sheet sits outside the tab view's tint.

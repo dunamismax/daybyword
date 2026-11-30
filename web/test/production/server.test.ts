@@ -275,6 +275,77 @@ describe("the limit on POSTs (P17.7)", () => {
   });
 });
 
+describe("the limit on POSTs, hardened (P29.9)", () => {
+  const postFrom = (base: string, forwarded?: string) =>
+    fetch(`${base}/api/v1/today`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(forwarded === undefined ? {} : { "x-forwarded-for": forwarded }),
+      },
+      body: JSON.stringify({ events: [], today: "2027-03-01" }),
+    });
+
+  it("refuses to start with a limit that is not a positive whole number", async () => {
+    for (const value of ["lots", "0", "2.5", "-3", ""]) {
+      const refused = launch({ DBW_ENV: "production", DBW_POST_LIMIT: value }, await freePort());
+      const code = await new Promise<number | null>((resolve) =>
+        refused.process.on("exit", (exitCode) => resolve(exitCode)),
+      );
+      expect(code, value).toBe(1);
+      expect(refused.log.join("\n")).toContain("DBW_POST_LIMIT must be a positive whole number");
+    }
+  });
+
+  it("counts the address Caddy attests, and an IPv6 network by its /64", async () => {
+    const limited = await start({ DBW_ENV: "production", DBW_POST_LIMIT: "1" });
+    try {
+      // The first entries are the sender's own claim; the last is Caddy's.
+      expect((await postFrom(limited.base, "198.51.100.1, 203.0.113.7")).status).not.toBe(429);
+      expect((await postFrom(limited.base, "198.51.100.2, 203.0.113.7")).status).toBe(429);
+      expect((await postFrom(limited.base, "203.0.113.8")).status).not.toBe(429);
+      // An IPv4-mapped address is its IPv4.
+      expect((await postFrom(limited.base, "::ffff:203.0.113.8")).status).toBe(429);
+      // One /64, two addresses: one client. Another /64: another client.
+      expect((await postFrom(limited.base, "2001:db8:1:2::1")).status).not.toBe(429);
+      expect((await postFrom(limited.base, "2001:DB8:1:2:ffff:0:0:5")).status).toBe(429);
+      expect((await postFrom(limited.base, "2001:db8:1:3::1")).status).not.toBe(429);
+    } finally {
+      limited.process.kill();
+    }
+  });
+
+  it("keeps at most DBW_POST_CLIENTS clients, and serves a new one uncounted while full", async () => {
+    const limited = await start({
+      DBW_ENV: "production",
+      DBW_POST_LIMIT: "1",
+      DBW_POST_CLIENTS: "1",
+    });
+    try {
+      expect((await postFrom(limited.base, "203.0.113.1")).status).not.toBe(429);
+      expect((await postFrom(limited.base, "203.0.113.1")).status).toBe(429);
+      expect((await postFrom(limited.base, "203.0.113.2")).status).not.toBe(429);
+      expect((await postFrom(limited.base, "203.0.113.2")).status).not.toBe(429);
+    } finally {
+      limited.process.kill();
+    }
+  });
+
+  it("closes the catalog's database pool on SIGTERM, and ends at once", async () => {
+    const stopping = await start({ DBW_ENV: "production" });
+    // A plan's page reads the catalog, which opens the pool.
+    expect((await fetch(`${stopping.base}/plans`)).status).toBe(200);
+    const began = performance.now();
+    const code = await new Promise<number | null>((resolve) => {
+      stopping.process.on("exit", (exitCode) => resolve(exitCode));
+      stopping.process.kill("SIGTERM");
+    });
+    expect(code).toBe(0);
+    // An open pool would hold the process until the five-second cut-off.
+    expect(performance.now() - began).toBeLessThan(4_000);
+  });
+});
+
 describe("the compute endpoints' refusals (P17.7)", () => {
   it("refuse another content type, malformed JSON, a malformed record, and a body over the limit", async () => {
     const send = (body: string, type = "application/json", base = production.base) =>
@@ -376,7 +447,10 @@ describe("the production server", () => {
       "/plans/gospels-at-your-pace/week",
     ]) {
       const html = await (await fetch(`${production.base}${path}`)).text();
-      expect(html, path).not.toMatch(/(src|href)="(https?:)?\/\//);
+      // The canonical link names the page's own public address and loads nothing (P29.12).
+      expect(html.replace(/<link rel="canonical"[^>]*>/g, ""), path).not.toMatch(
+        /(src|href)="(https?:)?\/\//,
+      );
       expect(html, path).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
       expect(html, path).not.toMatch(/\sstyle="/);
     }
@@ -628,6 +702,28 @@ describe("the interface text", () => {
     expect(meta(await page(deployed, "/"), "og:title")).toBe("Day by Word");
     // Pages that belong to a reader have no preview.
     expect(meta(await page(deployed, "/today"), "og:title")).toBeUndefined();
+
+    // Each public page names its one address, without a query, and the
+    // large preview (P29.12); a reader's own pages name none.
+    const canonical = (html: string) => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+    for (const path of [
+      "/",
+      "/plans",
+      ...releaseCatalog().plans.map((plan) => `/plans/${plan.id}`),
+      "/support",
+      "/sources",
+      "/criteria",
+      "/accessibility",
+      "/privacy",
+      "/terms",
+    ]) {
+      const html = await page(deployed, `${path}?today=2027-03-01`);
+      expect(canonical(html), path).toBe(`https://daybyword.com${path}`);
+      expect(meta(html, "twitter:card"), path).toBe("summary_large_image");
+    }
+    for (const path of ["/today", "/progress", "/settings"]) {
+      expect(canonical(await page(deployed, path)), path).toBeUndefined();
+    }
 
     const sitemap = await page(deployed, "/sitemap.xml");
     const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);

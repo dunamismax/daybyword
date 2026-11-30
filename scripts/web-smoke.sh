@@ -35,7 +35,8 @@ printf '%s' "$headers" | grep -qi '^cache-control: no-store' || fail "/up is not
 
 page=$(curl -fsS "$base/")
 printf '%s' "$page" | grep -q '<title>Day by Word</title>' || fail "/ has no title"
-if printf '%s' "$page" | grep -Eqi '(src|href)="(https?:)?//'; then
+# The canonical link names the page's own address and loads nothing (P29.12).
+if printf '%s' "$page" | sed -E 's/<link rel="canonical"[^>]*>//g' | grep -Eqi '(src|href)="(https?:)?//'; then
   fail "/ loads something from another host"
 fi
 
