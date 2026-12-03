@@ -17,12 +17,12 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0: **submitted for App Review** (1.0.0, build 168, 2026-12-02, "Waiting for Review"). Phases M, 0–13 and 15–17 are finished (in BUILD-HISTORY.md; 6 and 14 moved to the roadmap). Phase 29: 14 of 15 (P29.13 on release day). Phase 18: 5 of 9 (P18.5, P18.6, P18.7, P18.8 left). |
-| **Next item** | **On App Review's approval** (the app then releases itself in the US): P18.5 (open daybyword.com to search engines, submit the sitemap), P29.13 (the home page's line about the app, linking https://apps.apple.com/us/app/day-by-word/id6829425132), P18.7 (tag `v1.0.0`), with a deploy. If App Review rejects it, fix what it says and resubmit |
-| **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it |
-| **Waiting on the owner** | Nothing for the release; App Store Connect emails the owner when App Review decides. P18.6 (announce) when the owner chooses. The device checks are after 1.0 (docs/roadmap.md Phase 28) |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves c17dbc4 (deployed 2026-12-02). The app: 1.0.0 (build 168) waiting for App Review, US only. |
-| **Last updated** | 2026-12-02 |
+| **Phase** | **Version 1.0 has shipped** (D44): the app is on the US App Store (1.0.0, build 168) and daybyword.com is open to search engines (8530d91, tagged `v1.0.0`, 2026-12-03). Every phase to 1.0 is finished but Phase 18's P18.6 (the owner's announcement) and P18.8 (more storefronts, as rights reviews complete) |
+| **Next item** | Under AGENTS.md §8, now that 1.0 has shipped: move the next phases from docs/roadmap.md into BUILD.md whole, with their ids, starting with Phase 28's device checks (D44). Then P18.8 as each storefront's rights review completes (D16) |
+| **Also open** | [GATE DEMO] is open since P8.14; D38's letters come with the plans after 1.0 |
+| **Waiting on the owner** | **P18.6**: announce Day by Word where you choose. Optional: add daybyword.com to a search engine's own console (Google Search Console, Bing Webmaster Tools) and submit its sitemap there; robots.txt already names it. The device checks (docs/roadmap.md Phase 28) |
+| **Live** | https://daybyword.com serves 8530d91 (deployed 2026-12-03), open to search engines. The app: https://apps.apple.com/us/app/day-by-word/id6829425132, 1.0.0 (build 168), US only, free. |
+| **Last updated** | 2026-12-03 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
 **daybyword.com**, registered by the owner at Cloudflare on 2026-10-30. The
@@ -146,7 +146,7 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 15 | The web app: install and offline | M3 Version 1.0 | 5 | 5 |
 | 16 | Public pages, legal, and App Store readiness | M3 Version 1.0 | 9 | 9 |
 | 17 | Quality hardening | M3 Version 1.0 | 8 | 8 |
-| 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 6 |
+| 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 7 |
 | 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 15 |
 | 19–28, 30 | After 1.0 | roadmap | — | — |
 
@@ -523,7 +523,8 @@ Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md).
 - [x] **P18.5** Open daybyword.com to search engines (remove P7.7's notice, `noindex`, and the `robots.txt` block) and submit the sitemap, on release day.
   - *Result (agent, 2026-12-03):* the footer's "in development" line is gone; `noindex` is now only on pages that are not in the sitemap (Today, Progress, Settings, a printable week, errors), written by the layout; `robots.txt` allows everything but `/api/` and `/dev/` and names `https://daybyword.com/sitemap.xml`, which is how search engines find the sitemap. Submitting it in a search engine's own console needs the owner's account there (optional). Production tests and `check-live.sh` check each.
 - [ ] **P18.6 [OWNER]** Announce Day by Word where the owner chooses.
-- [ ] **P18.7** Tag `v1.0.0` and record what shipped in the Handoff notes.
+- [x] **P18.7** Tag `v1.0.0` and record what shipped in the Handoff notes.
+  - *Result (agent, 2026-12-03):* `v1.0.0` tags 8530d91, the release-day commit daybyword.com serves; the App Store build 168 (1.0.0) is from 4c03f2e, and nothing the app runs changed between them (c17dbc4 touched a Debug-only test path). The Handoff notes say what shipped.
 - [ ] **P18.8** Add other storefronts as each one's rights review completes (D16).
 - [x] **P18.9** The after-launch learning loop (D12, D25) in `docs/learning.md`: the support inbox routine, an opt-in survey linked from Settings, the aggregate data Apple provides, and a quarterly note on what readers are saying, folded into this plan as items.
   - *Result (agent, 2026-11-22):* `docs/learning.md`: the sources (support mail, the opt-in questions, what Apple provides, the beta), the weekly inbox routine with anonymizing first, a quarterly note in `docs/learning/` turned into items, and what is never done. The survey is "Share what you think" on `/support#feedback`: four practical questions (which plan and how it was chosen, what makes it hard, what to change, how the reader reads) and a `mailto:` with them filled in, so nothing is sent or kept unless the reader sends it; linked from Settings on the web and Settings › About in the app. A production test checks the questions, the link and Settings' link.
@@ -541,29 +542,20 @@ finished or an item points there.
 
 *Replaced each session; keep under 25 lines. History lives in Git.*
 
-- **2026-12-02:** P29.14 (import a reading record, app and web) and
-  P29.15 (change a plan's schedule, app and web) done, with E66. The owner
-  decided D44: release now, the beta waived, the device checks (P12.2b,
-  P12.6b, P15.1b, P17.1b, P17.9) moved to docs/roadmap.md Phase 28, so
-  Phases 12, 15 and 17 moved to BUILD-HISTORY.md. The privacy policy's
-  words for import and schedule changes were approved and are in the
-  source (effective 2 December), not yet deployed.
-- **Checks:** the web tour passed in Firefox (708), Chrome (1049) and
-  Safari (678) with the import and schedule steps. The Mac's load was
-  200–650 all session.
-- **App Store Connect:** the 1.0 version's text, review notes, categories
-  (Reference, Lifestyle), age rating (4+), content rights, privacy label
-  (Data Not Collected, published), free price, US-only availability, and
-  Mac and Vision Pro availability off (P12.6b is after 1.0) are entered.
-  Screenshots, the copyright line and the review contact are the owner's.
-- **Not seen by hand:** the system file picker in the app (the UI test
-  uses a Debug `-recordFile`; the picker runs outside the app).
-- **Released so far:** `make check-full` passed (the audit on a rerun,
-  after c17dbc4 stopped a test launch restoring an earlier run's
-  navigation); build 168 (1.0.0) uploaded and attached; c17dbc4 deployed,
-  with the candidate, live and public checks and the other sites passing.
-- **Submitted** (P18.4): 1.0.0, build 168, waiting for review, releasing
-  itself on approval. The 22 November screenshots were used (the same
-  screens; regenerating under this load took 25 minutes a shot).
-- **Next:** on approval, P18.5, P29.13 (home page link to
-  apps.apple.com/us/app/day-by-word/id6829425132), P18.7 (tag `v1.0.0`).
+- **2026-12-03: version 1.0 shipped.** The app, 1.0.0 (build 168, from
+  4c03f2e), is on the US App Store, free, iPhone and iPad (not Mac or
+  Vision Pro yet). daybyword.com serves 8530d91, tagged `v1.0.0`: open to
+  search engines (P18.5), with the app linked from the home page, the
+  footer and Support (P29.13). Phase 29 is finished and in
+  BUILD-HISTORY.md.
+- **What 1.0 holds:** eight original plans; choosing a plan; Today with
+  Mark read, Undo, part read and Skip; the welcome back; three schedule
+  behaviors, and Change schedule; Progress and History; reminders, widgets
+  and Siri in the app; print, calendar files, export and import; the
+  installable, offline web app; no accounts, analytics or Bible text.
+- **Checks for the release day:** `make check-web` and the web tour
+  (Firefox 708, Chrome 1049) passed; the app and Swift code were unchanged
+  since the full check of 2026-12-02. The deploy's candidate, live and
+  public checks and the owner's other sites passed.
+- **Next:** move the next phases from docs/roadmap.md into BUILD.md
+  (AGENTS.md §8), the device checks first. P18.6 is the owner's.

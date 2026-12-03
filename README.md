@@ -25,7 +25,7 @@ does not speak for any church, ministry, or publisher.
 
 ## Status
 
-**Version 1.0 is out (December 2026).**
+**Version 1.0 is out (3 December 2026, tagged `v1.0.0`).**
 
 - **[The iPhone and iPad app](https://apps.apple.com/us/app/day-by-word/id6829425132)** is free on the US App Store. Choose
   among eight plans (a few questions suggest up to three), start one, and
