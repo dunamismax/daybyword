@@ -155,7 +155,16 @@ order to upload; make them again after any change a screen shows. (The
 iPad's status bar takes its weekday from the Mac's clock, whatever date
 simctl is given.)
 
-## Still open
+## As submitted (1.0.0, 2026-12-02)
 
-- **The copyright line** and the seller's name are the owner's, entered in
-  App Store Connect.
+- **Copyright:** "2026 Stephen Sawyer", as the owner gave it. The App
+  Review contact (the owner, at support@daybyword.com) is in App Store
+  Connect only.
+- **Availability:** the United States only (D16); not on Apple silicon Macs
+  or Vision Pro until running on a Mac is checked (P12.6b, after 1.0).
+- **Screenshots:** App Store Connect now asks for the iPhone "with Dynamic
+  Island (medium display)" (1206 × 2622 or 1179 × 2556) and scales them
+  for other iPhones; the 6.9-inch set (1320 × 2868, the same proportions)
+  is scaled to 1206 × 2622 with `sips -z 2622 1206`. The 13-inch iPad set
+  is used as made. Five light screenshots each.
+- **Release:** automatically, once App Review approves.

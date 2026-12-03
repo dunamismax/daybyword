@@ -17,11 +17,11 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0, release under way (D44, 2026-12-02): the owner asked for 1.0 to be finished and released, waived the beta and moved the device checks after 1.0. Phases M, 0–13 and 15–17 are finished (in BUILD-HISTORY.md; 6 and 14 moved to the roadmap). Phase 29: 14 of 15 (P29.13 is for release day). Phase 18: 4 of 9. |
-| **Next item** | **P18.4**: submit version 1.0.0 for App Review (US). Build 168 (1.0.0, 4c03f2e) is uploaded, processed and attached; the listing, categories, age rating (4+), content rights, privacy label (Data Not Collected), free price and US-only availability are entered. It waits on the owner's three fields below. Then, on approval: P18.5, P29.13, P18.7 |
+| **Phase** | M3 Version 1.0: **submitted for App Review** (1.0.0, build 168, 2026-12-02, "Waiting for Review"). Phases M, 0–13 and 15–17 are finished (in BUILD-HISTORY.md; 6 and 14 moved to the roadmap). Phase 29: 14 of 15 (P29.13 on release day). Phase 18: 5 of 9 (P18.5, P18.6, P18.7, P18.8 left). |
+| **Next item** | **On App Review's approval** (the app then releases itself in the US): P18.5 (open daybyword.com to search engines, submit the sitemap), P29.13 (the home page's line about the app, linking https://apps.apple.com/us/app/day-by-word/id6829425132), P18.7 (tag `v1.0.0`), with a deploy. If App Review rejects it, fix what it says and resubmit |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it |
-| **Waiting on the owner** | **App Store Connect, version 1.0.0**: drag in the screenshots (`screenshots/app-store/iphone` and `ipad`, from `make app-store-screenshots`), and enter the copyright line and App Review's contact details (name, phone, email); then an agent presses Add for Review and submits. The device checks are after 1.0 (docs/roadmap.md Phase 28) |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves c17dbc4 (deployed 2026-12-02): import, Change schedule and the new privacy words. App Store Connect has build 168 (1.0.0, 4c03f2e), attached to version 1.0.0. |
+| **Waiting on the owner** | Nothing for the release; App Store Connect emails the owner when App Review decides. P18.6 (announce) when the owner chooses. The device checks are after 1.0 (docs/roadmap.md Phase 28) |
+| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves c17dbc4 (deployed 2026-12-02). The app: 1.0.0 (build 168) waiting for App Review, US only. |
 | **Last updated** | 2026-12-02 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
@@ -146,7 +146,7 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 15 | The web app: install and offline | M3 Version 1.0 | 5 | 5 |
 | 16 | Public pages, legal, and App Store readiness | M3 Version 1.0 | 9 | 9 |
 | 17 | Quality hardening | M3 Version 1.0 | 8 | 8 |
-| 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 4 |
+| 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 5 |
 | 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 14 |
 | 19–28, 30 | After 1.0 | roadmap | — | — |
 
@@ -575,7 +575,8 @@ Phase 29, above, comes first: its Part A before P18.3's readers are invited, and
   - *Result (agent, 2026-11-22):* the [REVIEW] items at 1.0 are the eight original plans (P8.1, P10.1–P10.7, P10.11, in BUILD-HISTORY.md); each is at `reviewed`, the level docs/editorial.md allows for original plans, recorded in the commit that added it (d422c4e, 4e8003b, 65b612a), and `docs/rights-audit.md` lists each with its level. A fresh read of every plan's reader-facing fields against §3 found them plain and neutral: canons and numberings described without ranking, limitations beside advantages, nothing about what a reader ought to believe. One phrase is left as it is: Proverbs through the month says "the one you missed stays in your history", factual and not shaming; changing wording means raising the plan's version, which would strand existing enrollments until P28.3's migration exists. No `expert` review is claimed: none is needed until the prayer-book plans (D15, after 1.0).
 - [x] **P18.3 [OWNER]** The beta (D36): a few weeks on external TestFlight (with Apple's beta review) and on the web, with readers the owner invites. Agents triage feedback into items and fix what it finds; feedback is anonymized before it enters the repository.
   - *Owner (2026-12-02):* waived (D44): the owner's own testing of the TestFlight builds (143, 155, 165) stands in for it, and the release goes ahead.
-- [ ] **P18.4** Submit version 1.0 for App Review in the US storefront (D16), confirming with the owner first where the host requires it.
+- [x] **P18.4** Submit version 1.0 for App Review in the US storefront (D16), confirming with the owner first where the host requires it.
+  - *Result (agent, 2026-12-02):* submitted with the owner's go-ahead (D44): version 1.0.0, build 168 (4c03f2e), "Waiting for Review" in App Store Connect, set to release automatically on approval. The listing from docs/app-store/README.md, Reference and Lifestyle, 4+, no third-party content, Data Not Collected (published), free, the US only, not on Mac or Vision Pro (P12.6b is after 1.0); the owner gave the copyright line and the review contact; five light screenshots each for the iPhone (the 6.3-inch size it now asks for, scaled from the 6.9-inch set, same proportions) and the 13-inch iPad, uploaded through Claude in Chrome.
 - [ ] **P18.5** Open daybyword.com to search engines (remove P7.7's notice, `noindex`, and the `robots.txt` block) and submit the sitemap, on release day.
 - [ ] **P18.6 [OWNER]** Announce Day by Word where the owner chooses.
 - [ ] **P18.7** Tag `v1.0.0` and record what shipped in the Handoff notes.
@@ -617,6 +618,8 @@ finished or an item points there.
   after c17dbc4 stopped a test launch restoring an earlier run's
   navigation); build 168 (1.0.0) uploaded and attached; c17dbc4 deployed,
   with the candidate, live and public checks and the other sites passing.
-- **Next:** submit for App Review (P18.4) once the owner's three fields are
-  in; on approval, P18.5, P29.13 (App Store link on the home page, from
-  apps.apple.com/app/id6829425132) and P18.7 (tag `v1.0.0`).
+- **Submitted** (P18.4): 1.0.0, build 168, waiting for review, releasing
+  itself on approval. The 22 November screenshots were used (the same
+  screens; regenerating under this load took 25 minutes a shot).
+- **Next:** on approval, P18.5, P29.13 (home page link to
+  apps.apple.com/us/app/day-by-word/id6829425132), P18.7 (tag `v1.0.0`).
