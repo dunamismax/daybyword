@@ -17,12 +17,12 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | M3 Version 1.0 under way: daybyword.com serves 8a7c88d (2026-11-30), with Parts A and B; TestFlight build 165 (0.1.0, b825a2f), uploaded 2026-11-30 with Phase 29's app fixes (P29.1 to P29.3, P29.10). Phases M, 0–11, 13 and 16 are finished (in BUILD-HISTORY.md; 6 moved to the roadmap). Phase 12: 2 of 4 (P12.1, P12.4; P12.2a, P12.6a done). Phase 15: 4 of 5. Phase 29 (D43): 12 of 15: Parts A and B are done but for P29.13 (release day); in Part C, P29.14a is done. |
-| **Next item** | Part C during the beta: **P29.14b** (Import in the app's Settings), P29.14c (on the web), and P29.15 (change a plan's schedule). **P18.3**, the beta, which the owner starts (D36); P18.4 with the owner's go-ahead; P18.5, P18.7 and P29.13 on release day. Waiting on a device or the owner: P12.2b, P12.6b, P15.1b, P17.1b, P17.9 |
-| **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it (D38's letters come with their plans, after 1.0) |
-| **Waiting on the owner** | **Safari's driver**: check Safari → Settings → Advanced/Developer that "Allow remote automation" is still on (its session times out). **P17.9**: run a TestFlight build for a week with reminders on two plans, quiet hours on and "Reminders a day" at 1, and say which reminders arrived and when. **P17.1b**: listen to the app with VoiceOver on the iPhone and iPad (TestFlight), and to daybyword.com with VoiceOver in Safari, and say what reads badly; or allow an agent to drive the Mac's VoiceOver. **P12.2b**: say whether the Lock Screen widgets show and Mark read works there. **P12.6b**: install a TestFlight build on the Mac through TestFlight for Mac (or allow registering this Mac). **P15.1b**: install daybyword.com from Chrome on an Android phone, or allow an Android emulator download. **P18.3**: start the beta |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 8a7c88d (deployed 2026-11-30): Phase 29's web fixes, Parts A and B. TestFlight has build 165 (b825a2f), with P29.1 to P29.3 and P29.10, once App Store Connect has processed it. |
-| **Last updated** | 2026-11-30 |
+| **Phase** | M3 Version 1.0, release under way (D44, 2026-12-02): the owner asked for 1.0 to be finished and released, waived the beta and moved the device checks after 1.0. Phases M, 0–13 and 15–17 are finished (in BUILD-HISTORY.md; 6 and 14 moved to the roadmap). Phase 29: 14 of 15 (P29.13 is for release day). Phase 18: 4 of 9. |
+| **Next item** | **P18.4**: upload the 1.0.0 build and submit it for App Review (US). The App Store Connect listing, categories, age rating (4+), content rights, privacy label (Data Not Collected), free price and US-only availability are entered; it waits on the owner's steps below. Then, on approval: P18.5, P29.13, P18.7 |
+| **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it |
+| **Waiting on the owner** | **Xcode → Settings → Accounts**: sign in, so `make archive` and `make testflight` can upload 1.0.0. **App Store Connect, version 1.0**: drag in the screenshots (`screenshots/app-store/iphone` and `ipad`, from `make app-store-screenshots`), and enter the copyright line and App Review's contact details (name, phone, email). The device checks are after 1.0 (docs/roadmap.md Phase 28) |
+| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 8a7c88d (deployed 2026-11-30); import and Change schedule are not deployed yet. TestFlight has build 165 (0.1.0, b825a2f). |
+| **Last updated** | 2026-12-02 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
 **daybyword.com**, registered by the owner at Cloudflare on 2026-10-30. The
@@ -140,13 +140,13 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 9 | Choosing a plan | M3 Version 1.0 | 5 | 5 |
 | 10 | The launch catalog | M3 Version 1.0 | 9 | 9 |
 | 11 | Progress and history | M3 Version 1.0 | 5 | 5 |
-| 12 | Widgets and Apple integration | M3 Version 1.0 | 4 | 2 |
+| 12 | Widgets and Apple integration | M3 Version 1.0 | 4 | 4 |
 | 13 | Paper and calendars | M3 Version 1.0 | 3 | 3 |
 | 14 | Accounts, backup, and sync | after 1.0 (roadmap) | — | — |
-| 15 | The web app: install and offline | M3 Version 1.0 | 5 | 4 |
+| 15 | The web app: install and offline | M3 Version 1.0 | 5 | 5 |
 | 16 | Public pages, legal, and App Store readiness | M3 Version 1.0 | 9 | 9 |
-| 17 | Quality hardening | M3 Version 1.0 | 9 | 7 |
-| 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 3 |
+| 17 | Quality hardening | M3 Version 1.0 | 8 | 8 |
+| 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 4 |
 | 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 14 |
 | 19–28, 30 | After 1.0 | roadmap | — | — |
 
@@ -366,6 +366,7 @@ Engineering consequences go in `docs/decisions.md`.
 | D41 | Final stack, with only needed languages | *Web details superseded by D42 (owner, 2026-11-20); the rest stands.* **Owner, 2026-11-02:** Astro web, PostgreSQL with Drizzle (not server SQLite); React islands/Tailwind/shadcn only where useful. Swift and Python exist only where the project needs or requests them. The existing iPhone/iPad app justifies retaining SwiftUI; no Expo/Tauri or new native targets. Python is optional tooling, using uv/ruff if introduced, not a required rewrite. Astro APIs are the network boundary; clients never connect to Postgres. Better Auth remains deferred to Phase 14; no AI SDK/features under D23. Preserve Morning, offline/no-account privacy, app identity, catalog rights and 1.0 scope. Phase M aligns the foundation first; this session only updates docs. E33 records engine and data boundaries. |
 | D42 | The stack | **SvelteKit 3 · Svelte 5 · TypeScript · Tailwind CSS 4 · PostgreSQL 18 + Drizzle ORM · Node (adapter-node) · Caddy** (owner, 2026-11-20). Replaces D41's Astro web choice and its optional React islands and shadcn: pages, form actions and `/api/v1` endpoints are SvelteKit routes, interaction is Svelte 5 components, styling is Tailwind CSS 4 with Morning's tokens, and the server is adapter-node's standalone Node build behind the existing host Caddy. PostgreSQL moves from 17 to 18. Everything else in D41 stands: the native SwiftUI app and its packages, the Swift catalog compiler as the rights gate, one engine specification with Swift and TypeScript runtimes held to the same fixtures (E33), no server SQLite, no AI, offline/no-account privacy, Morning, the app's identity, and the 1.0 scope. Better Auth (Phase 14) runs inside SvelteKit. E36 records the engineering. |
 | D43 | A code review's findings | **Added to this plan as Phase 29** (owner, 2026-11-30): the owner asked that the findings and recommendations of a review of the whole repository be checked against the code and written here for agents to carry out. Placement (agent, 2026-11-30): the fixes come before the beta's readers are invited and the polish before submission; two additions for readers join the path, importing a reading record and changing an active plan's schedule, worked during the beta without holding the submission; working out the web's Today in the browser comes after 1.0 (roadmap Phase 30), since D39 (4) stands for 1.0. One suggestion was checked and left out, with its reason (WAL for the shared journal). |
+| D44 | Releasing 1.0 | **Release now** (owner, 2026-12-02): the owner asked agents to finish the app and release version 1.0. (1) **The beta (P18.3, D36) is waived**: the owner's own testing of TestFlight builds stands in for it. (2) **The device checks move after 1.0** (P12.2b, P12.6b, P15.1b, P17.1b, P17.9, now in docs/roadmap.md Phase 28): each needs the owner's devices or settings and does not hold the release. (3) **Submit and release**: agents upload the 1.0 build, submit it for App Review in the US storefront, and on approval open daybyword.com to search engines, add the App Store link and tag `v1.0.0`; any step needing the owner's sign-in, an agreement or a terms prompt goes to the owner. (4) The privacy policy's words for import and schedule changes were approved the same day. |
 
 ---
 
@@ -479,23 +480,7 @@ Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md).
 
 ## Phase 12: Widgets and Apple integration
 
-- [x] **P12.1** The App Group and the capabilities the extensions need, registered through Xcode's automatic signing on the owner's account (D33).
-  - *Result (agent, 2026-11-22):* with Xcode signed in again, `make check-signing` was ready and `make archive` (with `-allowProvisioningUpdates`) registered the App Group: in build 126's archive both `com.daybyword.app` and `com.daybyword.app.widgets` are signed for team D9QMP3LP8H with `group.com.daybyword.app`, and the App Store export and upload succeeded.
-  - *Note (agent, 2026-11-22):* the app and widget carry `group.com.daybyword.app` (P8.9). `make archive` (with `-allowProvisioningUpdates`) failed: Xcode has no account signed in ("No Accounts"), so the wildcard profile lacks the App Groups capability. Waits on the owner's Xcode sign-in.
-- [ ] **P12.2** Widgets: small (the next reading), medium (today's readings), and Lock Screen accessories, each with interactive **Mark read** and the hide-passage option honored. *(Rewritten by D39; the large widget is P28.6.)*
-  - *Note (agent, 2026-11-22):* split in two: the Home Screen widgets were seen working in the iOS Simulator; the Lock Screen's new accessories were not, since its editor would not open there. Mark read stays only where the reading is named: an inline accessory cannot hold a button, and the circular one names no reading, so it opens Today.
-  - [x] **P12.2a** The Home Screen: small (the next reading) and medium (today's reading in each plan, up to three, each with Mark read).
-    - *Result (agent, 2026-11-22):* one provider gives today's readings across plans; the medium widget lists them with Mark read (`MarkReadIntent`). Seen in the iOS Simulator (iPhone 18 Pro): added from the widget gallery, it showed Psalm 1 and Proverbs 22; Mark read recorded each in the shared journal and the widget redrew (once only after the app opened: the Simulator held the first reload).
-  - [ ] **P12.2b** The Lock Screen: the rectangular accessory (the next reading, Mark read), an inline line and a circular symbol that opens Today, and with "Name the reading in reminders and on the Lock Screen" off (mirrored into the App Group by `Library` and the setting), the plan and "Reading 12" instead of the passage. Built with P12.2a; *not seen yet*: the Simulator's Lock Screen editor did not open from Customize. See them on a Lock Screen (a device, or a Simulator whose editor opens) and tick.
-    - *Owner (2026-11-22):* tested build 143 and found it works fully, but did not mention the Lock Screen widgets, so this stays open.
-- [x] **P12.4** App Intents and App Shortcuts: "What's my reading today?", "Mark today's reading read", and "Open my plan", working with Siri, Spotlight, and the Action button.
-  - *Result (agent, 2026-11-22):* three intents in the app (`apple/App/Intents/`, E58) on the app's own library, with App Shortcut phrases (`AppShortcuts.xcstrings`). Mark read names the reading and asks first. Seen in the iPad simulator's Shortcuts app: all three listed; Mark read asked "Mark Matthew 1–3 read, in Gospels at your pace?" and recorded it (Today then offered Undo); Today's Reading answered "That's today's reading"; Open Plan brought the app forward on Today. Siri's voice and the Action button were not tried (the Simulator has neither); they run the same App Shortcuts.
-  - *Owner (2026-11-22):* tested build 143 on a device: Siri, the iPad sidebar, Share this plan, the Settings › About links, Share as PDF and the calendar all work fully.
-- [ ] **P12.6** iPad: a sidebar layout and readable widths. Check that it runs on a Mac with Apple silicon as an iPad app. *(Rewritten by D39: comparison is P9.6.)*
-  - *Note (agent, 2026-11-22):* split: the iPad work is done; running on a Mac waits for a device registration or a TestFlight build.
-  - [x] **P12.6a** The sidebar (`.sidebarAdaptable`, the tab bar on iPhone) and every screen held to a readable 720-point column (`ReadableWidth`, and `readableRows()` for History's Form). Seen on the iPad Air 11-inch simulator in portrait and landscape, light and dark.
-  - [ ] **P12.6b** Run it on a Mac with Apple silicon as an iPad app. Building for "My Mac (Designed for iPad)" stops at signing: this Mac is not a registered device on the owner's account. Either the owner allows registering it (Xcode does it with `-allowProvisioningDeviceRegistration`), or the owner installs the next TestFlight build on the Mac through TestFlight for Mac, which needs no registration. See it run and tick.
-    - *Owner (2026-11-22):* not mentioned in the owner's report on build 143; stays open.
+Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md). Its device checks are after 1.0 (D44, docs/roadmap.md Phase 28).
 
 ## Phase 13: Paper and calendars
 
@@ -511,23 +496,7 @@ SvelteKit with Drizzle/PostgreSQL supplies optional accounts later (D42).
 
 ## Phase 15: The web app: install and offline
 
-- [ ] **P15.1** An installable web app: the manifest (name, icons from the owner's files, colors from the tokens), checked through Add to Home Screen on iPhone and installation on Android.
-  - *Note (agent, 2026-11-22):* split: the manifest and the iPhone are done; no Android emulator image is installed on the owner's Mac.
-  - [x] **P15.1a** The manifest and the iPhone. `/manifest.webmanifest` from the tokens and the owner's icons (docs/web.md), the head's links and `theme-color`, and production tests. Seen in the iOS Simulator (iPhone 18 Pro, Safari): Add to Home Screen offered "Day by Word" with the owner's icon and "Open as Web App"; the icon opened Today standalone, without Safari's bar.
-  - [ ] **P15.1b** Installation on Android: Chrome's install prompt and the installed app opening on Today. Needs an Android phone, or an emulator image (a download of a few gigabytes, which an agent makes only with the owner's OK). Check it then, or with P15.6's browser checks.
-    - *Owner (2026-11-22):* not mentioned in the owner's report on build 143; stays open.
-- [x] **P15.2** The web offline, finished: SvelteKit's service worker (`src/service-worker.ts`) keeps the assets and the active plans' coming weeks, queues marks, and never caches another reader's data.
-  - *Result (agent, 2026-11-22):* P8.11's worker (E53: a week of Today, marks queued offline, nothing from `/api/` kept) now also keeps the home page, Plans and a new `/offline` page with each release, shows `/offline` for a page never kept instead of the browser's error, and keeps the `/_app/` files the pages link to (the build listed none, so a kept page opened unstyled after an update until one more online visit); asset paths are absolute (`paths.relative: false`). Seen in the browser pane with the server stopped: Plans and Today (with "You're offline" and its kept cards) opened styled, and an unopened week showed the offline page. Production tests; routes.json version 5.
-- [x] **P15.4** Keyboard use throughout, and sharing through the Web Share API with a copy-link fallback. *(Rewritten by D39.)*
-  - *Result (agent, 2026-11-22):* **Share this plan** on each plan's page (`ShareButton.svelte`, `share.js`): the Web Share API where the browser has it, else the link copied, else shown selected in a labelled field; hidden without JavaScript. The app's plan page has a ShareLink to the same daybyword.com address (`AppRoute.webURL`). Keyboard: a Tab walk of every page in the browser pane found every control reachable with a visible ring; the gap was Today and History, whose buttons vanish when their HTML is replaced, so `reading.js` now puts focus on the plan's Undo after Mark read and on Mark read after Undo (Undo is described by its "Marked … read"). The web tour presses Tab and Enter for Share, Today and History in Firefox (335 checks); the fallback was seen at 375 px in the browser pane and the share sheet in the iOS Simulator. A real phone's Web Share sheet is not seen yet (P15.6).
-- [x] **P15.5** Write `docs/browsers.md`: the support matrix (D30) and what was tested in each browser.
-  - *Result (agent, 2026-11-22):* docs/browsers.md: the matrix, what the web app needs (the features `support.js` checks, IndexedDB, the service worker, the CSP), features that depend on the browser (Share, Copy, install, offline, print), a table of every browser test run with its version and date, what is not tested yet, and the by-hand pass at each release. Linked from README.md and docs/web.md.
-- [x] **P15.6** Browser tests for every web flow at phone and desktop widths in Safari and Chrome, with Firefox and Edge checked by hand at each release.
-  - *Note (agent, 2026-11-22):* split: Chrome (and Firefox, automated too) are done; Safari's driver refuses a session until "Allow remote automation" is on, which is the owner's setting.
-  - [x] **P15.6a** Chrome and Firefox. `scripts/webtour.swift` drives Chrome through its DevTools protocol (no chromedriver: Homebrew's fails Gatekeeper; E60) at 1280, 375 and 320 px, and Firefox at 1280 and 500 px, in light and dark, and both run every web flow at the desktop and the narrowest width: choosing, starting toward a finish date, Copy, part read, Skip, Undo, the welcome back, pause, resume, stop and follow again, the calendar file, the export, and Delete everything. `make tour-web` runs both: 505 checks in Chrome 157, 343 in Firefox 160.
-  - [x] **P15.6b** Safari, on the Mac and in the iOS Simulator: `DBW_WEBDRIVER=safari swift scripts/webtour.swift` once the owner turns on Safari's Settings › Advanced › "Show features for web developers", then Developer › "Allow remote automation" (or runs `safaridriver --enable`, which asks for the Mac's password). Edge, which shares Chrome's engine and is not installed here, stays a check by hand at each release (docs/browsers.md).
-    - *Owner (2026-11-22):* Safari's "Allow remote automation" is now on.
-    - *Result (agent, 2026-11-22):* the tour passes in Safari 27.2 (550 checks, twice) and `make tour-web` now runs it after Firefox and Chrome, in a visible window at 1280 and 500 px. Its Tab walk presses Option-Tab, as Safari's keyboard readers do, and re-keys the window before each press (an unfocused Safari window moves focus but fires no focus events). It found that Safari's Tab enters a date field with no `focusin` and the field never matches `:focus-visible`, so it showed no ring: date fields now draw it on `:focus`. Not in Safari: printing (safaridriver has no Print command; by hand at release). iOS Safari in the simulator by touch: start, Mark read, Undo, Redo (its Settings app drew blank, so no driver there). docs/browsers.md updated.
+Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md). Its device checks are after 1.0 (D44, docs/roadmap.md Phase 28).
 
 ## Phase 16: Public pages, legal, and App Store readiness
 
@@ -535,27 +504,7 @@ Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md).
 
 ## Phase 17: Quality hardening
 
-- [ ] **P17.1** VoiceOver on every screen (labels, traits, reading order, references read naturally) and screen readers on the web (VoiceOver, and NVDA where available).
-  - *Note (agent, 2026-11-22):* split: what can be checked by machine is done; a person listening with a screen reader is not, since the Simulator has no VoiceOver and letting an agent drive the Mac's VoiceOver is the owner's setting.
-  - [x] **P17.1a** Apple's accessibility audit on every app screen, and the web's structure for screen readers. `AccessibilityAuditTests` (in `make tour-app`) audits Today (empty, a reading, marked), Plans, a plan's page, starting a plan, Progress, History, Settings and a week in light, dark and AX5, with a real record; its six narrow exemptions are argued in docs/accessibility.md. It found and the app fixes: Form headers and footers and a reminder's time in the system's 3.4:1 grey (now `textMuted`, 6.1:1), Settings' menu pickers cut short at AX5 (now a row that opens the choices), the start sheet's title cut short (now "Start this plan", the plan named in the form), and Progress's days with 8-point focus frames (now full columns). The web tour now checks every page's landmarks, one first-level heading, no skipped levels and `lang` in Firefox, Chrome and Safari, and in Chrome a name for every control in the browser's accessibility tree (637 and 937 checks). The accessibility statement says so.
-  - [ ] **P17.1b** A person listening: VoiceOver on an iPhone and an iPad (TestFlight) through every screen, VoiceOver with Safari on a Mac, and NVDA on Windows where available. Needs the owner (or a beta reader) with the devices, or the owner's leave to drive the Mac's VoiceOver.
-- [x] **P17.2** Dynamic Type at AX5 on every screen; Bold Text, Reduce Motion, Reduce Transparency, and Increase Contrast; contrast in both appearances.
-  - *Result (agent, 2026-11-22):* the accessibility audit (P17.1a) runs every screen at AX5 and in dark with Bold Text and Increase Contrast (Debug arguments that set the scene's traits), and passes; the AX5 screens were looked at. Bold Text now steps each type style one weight heavier (`Typography.swift`: a font with its own weight ignored the setting). Increase Contrast and the web's `prefers-contrast: more` use new high-contrast values for `textMuted`, `accent` and `line` (design/tokens.json, docs/design.md; the token check refuses a weaker pair), seen in the Simulator and checked in Chrome's tour (941 checks). With Reduce Motion, Today's Undo note fades instead of sliding; the web already stops transitions. Reduce Transparency: the app draws no material of its own. Contrast in both appearances: the token pairs and the audit in light and dark.
-- [x] **P17.3** The web at 200% text and 400% zoom (320 CSS pixels) without loss; forced colors; keyboard alone with visible focus and a skip link.
-  - *Result (agent, 2026-11-22):* the web tour now doubles the root font size on every page at the desktop and the narrowest width (Firefox, Chrome, Safari) and fails on sideways scroll or clipped text; it found the privacy page's storage list 231 px too wide at 320 px, now fixed (the label column shrinks, long names break). In Chrome's forced colors, buttons now keep an edge and the current section is underlined (`app.css`), checked on every page. 400% zoom is the 320 px width already toured in Chrome; keyboard alone, visible focus and the skip link first were already checked on every page (P15.4, P16.6). Not yet: a real Windows contrast theme. Firefox 697, Chrome 1038, Safari 670 checks.
-- [x] **P17.4** Time: daylight saving changes, travel across zones and the date line, midnight, leap days, and a device clock set wrong, all tested end to end for Today and reminders.
-  - *Result (agent, 2026-11-22):* the engine's edges were already tested (civil dates, leap years, `LocalDateTime` across both clock changes and travel; the reminder and today fixtures). End to end, `Library` now takes its time zone as it takes its clock (the device's by default), and `apple/AppTests/TimeTests.swift` drives the library and the reminder scheduler through midnight in New York, Honolulu to Auckland and back (today moves a day, the mark stays, the 07:00 reminder keeps its wall-clock time and skips the passed one), New York's spring-forward and fall-back nights (one reminder each, at its wall-clock time with no zone of its own), Proverbs through the month on 28 and 29 February and 1 March 2028, and a clock a year fast put right (Undo still follows the mark). The web's Today now works out the date again when its tab comes back or gains focus and at midnight; seen in the browser pane with the page's clock moved a day ahead (Sunday's rest day became Monday's Matthew 1–3, console clean). Reminders firing on a device across a real clock change are P17.9's field test.
-- [x] **P17.5** An airplane-mode test of every offline feature, in the app and on the web.
-  - *Result (agent, 2026-11-22):* the app makes no network requests of its own, so every feature (Today, marking, reminders, widgets, Siri, export, the calendar and print) works in airplane mode by construction; `scripts/check-imports.sh` (in `make check`) now refuses any networking API in the app, widgets and shared code, so it stays true. The Simulator cannot turn on airplane mode, so this was proved by code, not by a device. The web tour now stops its own server mid-run, as a lost connection: Today opens with its kept card and the offline note, Mark read is kept and sent when the server is back (then shown read), Plans opens, and a page never opened shows the offline page, in Firefox and Chrome (700 and 1041 checks). Safari's driver leaves the worker installing after the flows, so Safari offline stays a check by hand at release (docs/browsers.md). The tour also found Safari's driver reading the old page after a form posted under the worker; its clicks now let the navigation begin.
-- [x] **P17.7** Security: server-only Drizzle/Postgres imports and private DB networking; SvelteKit form-action/API validation, origin checks and adapter-node `BODY_SIZE_LIMIT`; a strict CSP with no `unsafe-*`, rate limits on every form and API call, request-size limits, secure cookies, dependency updates reviewed for advisories, no secrets in the app binary, Keychain for tokens, and suitable file-protection classes.
-  - *Result (agent, 2026-11-22):* E62 goes through each part. New: a limit of 240 POSTs a minute per client in `server.ts` (429 with `Retry-After`; the client salted, hashed, kept in memory a minute, never logged), production tests for it and for the compute endpoints' refusals (415, 400, 422, a cross-site form 403, and 413 `tooLarge`, which the endpoint had reported as 400), `BODY_SIZE_LIMIT` raised to 4M (1M was about 4,400 events), and `make audit-web` (`pnpm audit --prod`) in `make check-full`: no production advisories; one moderate one in a development-only path through drizzle-kit, reviewed. Already true and checked: server-only data access, the loopback database and read-only role, the strict CSP, no cookies, no secrets in the app (by `strings`), no tokens for the Keychain at 1.0, and file protection suited to Lock Screen actions. Not live until the next deploy.
-- [ ] **P17.9** Reminders, field-tested: a week of real reminders on a device across settings, with misses investigated.
-  - *Note (agent, 2026-11-22):* needs a week on a real iPhone (the Simulator's reminders are not a field test). The scheduling rules are tested end to end (P17.4, RemindersTests); what remains is the owner running a TestFlight build for a week with a reminder on two plans, quiet hours on, and "Reminders a day" at 1, and saying which reminders arrived, which did not, and when.
-- [x] **P17.10** UI and browser tests for every critical flow in M2 and M3.
-  - *Result (agent, 2026-11-22):* the web tour already walked every web flow in Firefox, Chrome and Safari (P15.6) and now also goes offline (P17.5). For the app, `CriticalFlowTests` adds what LaunchTests did not walk: choosing a plan from the questions, starting toward a finish date, part read, Skip (confirmed) and Log an earlier day on Today, the welcome back after ten days (Continue, previewed and confirmed), Delete everything, and a week's Share as PDF. `make tour-app` (in `make check-full`) now runs every app UI test: the tour, the accessibility audit, LaunchTests and these. Not automated: the widgets' Mark read and Siri, which run outside the app (exercised by hand, P12.2a, P12.4, and by the owner on build 143).
-- [x] **P17.11** A full review of every reader-facing string against AGENTS.md §3 (tone, neutrality, no guilt, no spiritual claims about records).
-  - *Note (agent, 2026-11-22):* begun: a scan of both string tables for guilt, urgency and spiritual claims found one app string the web's voice test would refuse ("The readings you missed stay in your history."), now "Earlier readings stay in your history." as on the web, and `scripts/strings.swift check` now refuses the web test's words (and "!") in the app's catalog too. The full read of every string remains.
-  - *Result (agent, 2026-11-22):* every string read: the app's 426 interface keys, its three Siri phrases, and the web's whole table (pages, legal pages, Support, the criteria). No guilt, urgency, ranking, spiritual claim about a record, or tradition-specific word; "miss a day" appears only as reassurance. One sentence was untrue and is fixed: Settings on the web said its choices were "never sent to daybyword.com", but book names, how you read, the translation and reading days in a row go with the record when Today and Progress are worked out (as the privacy policy says); it now says so, and its test checks the new wording.
+Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md). Its device checks are after 1.0 (D44, docs/roadmap.md Phase 28).
 
 ## Phase 29: Review fixes and two additions
 
@@ -624,7 +573,8 @@ Phase 29, above, comes first: its Part A before P18.3's readers are invited, and
   - *Result (agent, 2026-11-22):* `scripts/rights-audit.swift` writes `docs/rights-audit.md` (`make rights-audit`) from the plan files and SOURCES.md: each served plan with its review, source, status and territories; each source with its status, use, basis, credit and territories; and a verdict. `make check` (through `check-catalog`) fails if the file is stale or anything served or cleared is not cleared everywhere. Today: the eight plans are Day by Word's own (`daybyword-original`, cleared everywhere), and the KJV counts, the WEB word counts and STEP Bible's tables are cleared everywhere, so the US storefront and the web are covered.
 - [x] **P18.2** Editorial sign-off: every [REVIEW] item at its level. *(Rewritten by D39: the prayer-book plans and their expert reviews come after 1.0.)*
   - *Result (agent, 2026-11-22):* the [REVIEW] items at 1.0 are the eight original plans (P8.1, P10.1–P10.7, P10.11, in BUILD-HISTORY.md); each is at `reviewed`, the level docs/editorial.md allows for original plans, recorded in the commit that added it (d422c4e, 4e8003b, 65b612a), and `docs/rights-audit.md` lists each with its level. A fresh read of every plan's reader-facing fields against §3 found them plain and neutral: canons and numberings described without ranking, limitations beside advantages, nothing about what a reader ought to believe. One phrase is left as it is: Proverbs through the month says "the one you missed stays in your history", factual and not shaming; changing wording means raising the plan's version, which would strand existing enrollments until P28.3's migration exists. No `expert` review is claimed: none is needed until the prayer-book plans (D15, after 1.0).
-- [ ] **P18.3 [OWNER]** The beta (D36): a few weeks on external TestFlight (with Apple's beta review) and on the web, with readers the owner invites. Agents triage feedback into items and fix what it finds; feedback is anonymized before it enters the repository.
+- [x] **P18.3 [OWNER]** The beta (D36): a few weeks on external TestFlight (with Apple's beta review) and on the web, with readers the owner invites. Agents triage feedback into items and fix what it finds; feedback is anonymized before it enters the repository.
+  - *Owner (2026-12-02):* waived (D44): the owner's own testing of the TestFlight builds (143, 155, 165) stands in for it, and the release goes ahead.
 - [ ] **P18.4** Submit version 1.0 for App Review in the US storefront (D16), confirming with the owner first where the host requires it.
 - [ ] **P18.5** Open daybyword.com to search engines (remove P7.7's notice, `noindex`, and the `robots.txt` block) and submit the sitemap, on release day.
 - [ ] **P18.6 [OWNER]** Announce Day by Word where the owner chooses.
@@ -646,24 +596,24 @@ finished or an item points there.
 
 *Replaced each session; keep under 25 lines. History lives in Git.*
 
-- **2026-11-30 (second session):** Phase 29's Part B done but for P29.13
-  (release day): P29.7 (the CI run passed on every job), P29.9 (E62's
-  addendum), P29.10, P29.11, P29.12. In Part C, P29.14a: the import rules,
-  39 shared cases in both runtimes and E65; no interface yet.
-- **Checks:** `make check-full` passed on fc3c964, Safari's tour on a rerun
-  once the load fell (676 checks; with the load near 100 it stopped at a
-  different step each run, and so did the previous commit in a scratch
-  copy). Every commit since passed `make check`.
-- **Deployed:** 8a7c88d serves daybyword.com; the candidate, the live port,
-  the public check and the other sites all passed. fc3c964's first
-  candidate was refused by `check-live.sh`, which counted the new canonical
-  link as loading from another host; fixed in 8a7c88d (no harm: the old
-  release kept serving).
-- **Found in passing:** the health check (`/up`) keeps its own database
-  pool; the shutdown hook now closes it with the catalog's.
-- **TestFlight:** build 165 (b825a2f) uploaded with P29.1 to P29.3 and
-  P29.10; App Store Connect emails the owner when it is processed.
-- **Next:** P29.14b (Import in the app's Settings, through `RecordImport`),
-  then P29.14c (the web: a compute endpoint calling `importRecord`).
-- **Waiting on the owner:** P17.9, P17.1b, P12.2b, P12.6b, P15.1b, and
-  P18.3 (start the beta). P18.4 needs the go-ahead.
+- **2026-12-02:** P29.14 (import a reading record, app and web) and
+  P29.15 (change a plan's schedule, app and web) done, with E66. The owner
+  decided D44: release now, the beta waived, the device checks (P12.2b,
+  P12.6b, P15.1b, P17.1b, P17.9) moved to docs/roadmap.md Phase 28, so
+  Phases 12, 15 and 17 moved to BUILD-HISTORY.md. The privacy policy's
+  words for import and schedule changes were approved and are in the
+  source (effective 2 December), not yet deployed.
+- **Checks:** `make check` passed (the app tests on a rerun after the
+  version moved to 1.0.0); the web tour passed in Firefox (708) and
+  Chrome (1049) with the import and schedule steps. The Mac's load was
+  300–600 all session.
+- **App Store Connect:** the 1.0 version's text, review notes, categories
+  (Reference, Lifestyle), age rating (4+), content rights, privacy label
+  (Data Not Collected, published), free price, US-only availability, and
+  Mac and Vision Pro availability off (P12.6b is after 1.0) are entered.
+  Screenshots, the copyright line and the review contact are the owner's.
+- **Not seen by hand:** the system file picker in the app (the UI test
+  uses a Debug `-recordFile`; the picker runs outside the app).
+- **Next:** `make check-full`, the 1.0.0 archive and upload, submission
+  (P18.4); on approval, P18.5, P29.13 (App Store link on the home page)
+  and P18.7 (tag `v1.0.0`), and a deploy of the web.

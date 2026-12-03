@@ -111,6 +111,19 @@ were left for later.
 - [ ] **P28.7** A private calendar subscription URL, secret and revocable, that updates as the reader reads, for readers who sync. *(The part of P13.4 moved by D39; it needs Phase 14.)*
 - [ ] **P28.8** Web progress kept on daybyword.com in a browser profile after explicit, separate consent (D10), as a step towards accounts. *(The part of P8.10 moved by D39; at 1.0 the web keeps progress in the reader's browser.)*
 
+### Checks on devices, after launch (D44)
+
+The owner moved these out of the 1.0 path on 2026-12-02 (D44): each needs
+the owner's own devices or settings, and the release does not wait on
+them. They keep their ids; work them in the first weeks after launch, and
+turn anything they find into items.
+
+- [ ] **P12.2b** The Lock Screen: the rectangular accessory (the next reading, Mark read), an inline line and a circular symbol that opens Today, and with "Name the reading in reminders and on the Lock Screen" off, the plan and "Reading 12" instead of the passage. Built with P12.2a; not seen yet, since the Simulator's Lock Screen editor did not open. See them on a Lock Screen and tick.
+- [ ] **P12.6b** Run the app on a Mac with Apple silicon as an iPad app: the owner installs a TestFlight or App Store build on the Mac (no device registration needed), or allows registering this Mac (`-allowProvisioningDeviceRegistration`).
+- [ ] **P15.1b** Installation on Android: Chrome's install prompt and the installed app opening on Today, on an Android phone or an emulator image (a download of a few gigabytes, only with the owner's OK).
+- [ ] **P17.1b** A person listening: VoiceOver on an iPhone and an iPad through every screen, VoiceOver with Safari on a Mac, and NVDA on Windows where available (the owner, a reader, or an agent with the owner's leave to drive the Mac's VoiceOver). P17.1a's machine audit passed on every screen.
+- [ ] **P17.9** Reminders, field-tested: a week of real reminders on a device, with a reminder on two plans, quiet hours on and "Reminders a day" at 1, saying which arrived, which did not, and when. The scheduling rules are tested end to end (P17.4, RemindersTests).
+
 ---
 
 ## Phase 19: More ways to read

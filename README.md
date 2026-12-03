@@ -24,26 +24,26 @@ does not speak for any church, ministry, or publisher.
 
 ## Status
 
-**In development: the website and the app work, and a short beta comes
-next (2026-11-30).**
+**Version 1.0 is finished and going to App Review (2026-12-02).**
 
-- **daybyword.com is live** in development, hidden from search engines
-  until launch. You can choose among eight plans (a few questions suggest
-  up to three), start one, see today's reading, mark it read, and take that
-  back. Progress keeps the record and each plan's history, a plan's week
-  prints, and the next four weeks go to your calendar. It installs as a web
-  app and opens offline. Your progress is kept in your own browser; the
-  server keeps none of it.
+- **daybyword.com is live**, hidden from search engines until launch. You
+  can choose among eight plans (a few questions suggest up to three), start
+  one, see today's reading, mark it read, and take that back. Progress
+  keeps the record and each plan's history, where a plan's reading days or
+  finish date can change without starting over; a plan's week prints, and
+  the next four weeks go to your calendar. It installs as a web app and
+  opens offline. Your progress is kept in your own browser; the server
+  keeps none of it. Export your record, and import it into another browser
+  or the app.
 - **The iPhone and iPad app** does the same on the device, with reminders,
-  widgets, and Siri and Shortcuts. It is on TestFlight for the owner's
-  testing, and not yet on the App Store.
+  widgets, and Siri and Shortcuts. Version 1.0 is going to App Review for
+  the US App Store.
 - **The eight plans are Day by Word's own** ([docs/plans.md](docs/plans.md)),
   each worked out from a documented rule and checked by the compiler. The
   reading rules are one specification ([docs/engine.md](docs/engine.md))
   with a Swift and a TypeScript runtime held to the same cases.
-- **Next:** fixes from a review of the code (Phase 29 in
-  [BUILD.md](BUILD.md)), a short beta with readers the owner invites, then
-  App Review and launch.
+- **Next:** launch once App Review approves, then the work after 1.0
+  ([docs/roadmap.md](docs/roadmap.md)).
 
 ## What it does
 
@@ -86,7 +86,7 @@ next (2026-11-30).**
 | M0 Stack alignment | The web and server on SvelteKit and PostgreSQL, the native app kept as it is (done) |
 | M1 Foundation | References, the catalog compiler, the reading engine, and daybyword.com deployed in development (done) |
 | M2 First light | Three plans, Today, marking, reminders, and the return flow, on TestFlight and the web (done) |
-| M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, a beta, and launch (under way: the beta and launch remain) |
+| M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, importing a record, changing a schedule, and launch (under way: App Review and launch remain) |
 | After 1.0 | Church calendars and historic plans, optional accounts and sync, more Bible apps, groups, and more ([docs/roadmap.md](docs/roadmap.md)) |
 
 ## Technology
