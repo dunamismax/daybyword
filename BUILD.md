@@ -18,10 +18,10 @@ sessions build Day by Word step by step, working under
 | | |
 |---|---|
 | **Phase** | M3 Version 1.0, release under way (D44, 2026-12-02): the owner asked for 1.0 to be finished and released, waived the beta and moved the device checks after 1.0. Phases M, 0–13 and 15–17 are finished (in BUILD-HISTORY.md; 6 and 14 moved to the roadmap). Phase 29: 14 of 15 (P29.13 is for release day). Phase 18: 4 of 9. |
-| **Next item** | **P18.4**: upload the 1.0.0 build and submit it for App Review (US). The App Store Connect listing, categories, age rating (4+), content rights, privacy label (Data Not Collected), free price and US-only availability are entered; it waits on the owner's steps below. Then, on approval: P18.5, P29.13, P18.7 |
+| **Next item** | **P18.4**: submit version 1.0.0 for App Review (US). Build 168 (1.0.0, 4c03f2e) is uploaded, processed and attached; the listing, categories, age rating (4+), content rights, privacy label (Data Not Collected), free price and US-only availability are entered. It waits on the owner's three fields below. Then, on approval: P18.5, P29.13, P18.7 |
 | **Also open** | [GATE DEMO] is open since P8.14; nothing in this file waits on it |
-| **Waiting on the owner** | **Xcode → Settings → Accounts**: sign in, so `make archive` and `make testflight` can upload 1.0.0. **App Store Connect, version 1.0**: drag in the screenshots (`screenshots/app-store/iphone` and `ipad`, from `make app-store-screenshots`), and enter the copyright line and App Review's contact details (name, phone, email). The device checks are after 1.0 (docs/roadmap.md Phase 28) |
-| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves 8a7c88d (deployed 2026-11-30); import and Change schedule are not deployed yet. TestFlight has build 165 (0.1.0, b825a2f). |
+| **Waiting on the owner** | **App Store Connect, version 1.0.0**: drag in the screenshots (`screenshots/app-store/iphone` and `ipad`, from `make app-store-screenshots`), and enter the copyright line and App Review's contact details (name, phone, email); then an agent presses Add for Review and submits. The device checks are after 1.0 (docs/roadmap.md Phase 28) |
+| **Live** | https://daybyword.com, in development (noindex, robots blocked), serves c17dbc4 (deployed 2026-12-02): import, Change schedule and the new privacy words. App Store Connect has build 168 (1.0.0, 4c03f2e), attached to version 1.0.0. |
 | **Last updated** | 2026-12-02 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
@@ -603,10 +603,9 @@ finished or an item points there.
   Phases 12, 15 and 17 moved to BUILD-HISTORY.md. The privacy policy's
   words for import and schedule changes were approved and are in the
   source (effective 2 December), not yet deployed.
-- **Checks:** `make check` passed (the app tests on a rerun after the
-  version moved to 1.0.0); the web tour passed in Firefox (708) and
-  Chrome (1049) with the import and schedule steps. The Mac's load was
-  300–600 all session.
+- **Checks:** the web tour passed in Firefox (708), Chrome (1049) and
+  Safari (678) with the import and schedule steps. The Mac's load was
+  200–650 all session.
 - **App Store Connect:** the 1.0 version's text, review notes, categories
   (Reference, Lifestyle), age rating (4+), content rights, privacy label
   (Data Not Collected, published), free price, US-only availability, and
@@ -614,6 +613,10 @@ finished or an item points there.
   Screenshots, the copyright line and the review contact are the owner's.
 - **Not seen by hand:** the system file picker in the app (the UI test
   uses a Debug `-recordFile`; the picker runs outside the app).
-- **Next:** `make check-full`, the 1.0.0 archive and upload, submission
-  (P18.4); on approval, P18.5, P29.13 (App Store link on the home page)
-  and P18.7 (tag `v1.0.0`), and a deploy of the web.
+- **Released so far:** `make check-full` passed (the audit on a rerun,
+  after c17dbc4 stopped a test launch restoring an earlier run's
+  navigation); build 168 (1.0.0) uploaded and attached; c17dbc4 deployed,
+  with the candidate, live and public checks and the other sites passing.
+- **Next:** submit for App Review (P18.4) once the owner's three fields are
+  in; on approval, P18.5, P29.13 (App Store link on the home page, from
+  apps.apple.com/app/id6829425132) and P18.7 (tag `v1.0.0`).
