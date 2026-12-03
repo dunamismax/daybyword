@@ -61,7 +61,8 @@ left out, since the App Store reads those too):
 > COMING BACK IS NORMAL
 > Missed a few days? You're welcomed back and choose how to go on: carry on
 > from the next reading, spread what's left, or move your finish date. You
-> see what each choice does before anything changes.
+> see what each choice does before anything changes, and you can change
+> your reading days or finish date without starting over.
 >
 > YOUR BIBLE, ON PAPER TOO
 > Physical Bible mode says where each reading is in print. Share a week as a
@@ -70,7 +71,8 @@ left out, since the App Store reads those too):
 >
 > QUIET AND PRIVATE
 > No account, no ads, no tracking. Your plans and record stay on your
-> device, and you can export or delete them at any time. Reminders come only
+> device. Export them, bring them back or over from daybyword.com, or
+> delete them, at any time. Reminders come only
 > when you ask for them, and a missed day is simply a day.
 >
 > ON YOUR HOME SCREEN AND WITH SIRI

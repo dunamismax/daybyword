@@ -15,7 +15,10 @@ import {
 import type { CatalogPlan, ServedCatalog } from "#lib/server/catalog/read.ts";
 import {
   calendarFor,
+  changePreview,
+  importAnswer,
   journalRequest,
+  RecordImportError,
   newEvents,
   progressPage,
   startPreview,
@@ -769,5 +772,150 @@ describe("a calendar of the readings ahead (P13.4)", () => {
     expect(() => calendarFor(catalog, request.journal, request.today, "no-such", options)).toThrow(
       ReadingRequestError,
     );
+  });
+});
+
+describe("importing a reading record (P29.14c)", () => {
+  const file = (events: unknown[]) =>
+    JSON.stringify({ format: "day-by-word-journal", version: 1, exported: "x", events });
+  const started = act([], "2027-03-01", enroll);
+  const enrollment = (started[0] as Record<string, string>)["enrollment"];
+  const record = act(started, "2027-03-01", {
+    kind: "mark",
+    enrollment,
+    mark: "completed",
+    assignment: 1,
+  });
+
+  it("answers with the events to keep, the plans named, and the preview in words", () => {
+    const answer = importAnswer({ events: [], record: file(record) }, catalog);
+    expect(answer.added).toEqual(record);
+    expect(answer.held).toBe(0);
+    expect(answer.plans).toEqual([
+      { enrollment, plan: "mark-in-a-week", version: 1, title: "Mark in a week" },
+    ]);
+    expect(answer.marks).toBe(1);
+    expect(answer.lines).toEqual([
+      "Plans to add: Mark in a week",
+      "Marks to add: 1",
+      "Nothing in this browser is changed or removed.",
+    ]);
+  });
+
+  it("adds nothing for a record already held", () => {
+    const answer = importAnswer({ events: record, record: file(record) }, catalog);
+    expect(answer.added).toEqual([]);
+    expect(answer.held).toBe(2);
+    expect(answer.lines).toEqual(["Everything in this file is already in this browser."]);
+  });
+
+  it("keeps and names a plan this catalog does not have", () => {
+    const other = (started[0] as Record<string, unknown>)["id"];
+    const unknownPlan = [{ ...(started[0] as Record<string, unknown>), plan: "not-here" }];
+    const answer = importAnswer({ events: [], record: file(unknownPlan) }, catalog);
+    expect(answer.unknown).toEqual([{ enrollment, plan: "not-here", version: 1 }]);
+    expect(answer.added.map((event) => event["id"])).toEqual([other]);
+    expect(answer.lines).toContain(
+      "Plans this version can't show: 1. They're kept in your record and go with your next export.",
+    );
+  });
+
+  it("refuses a file by its kind, and a request that is not one", () => {
+    const refusal = (body: unknown) => {
+      try {
+        importAnswer(body, catalog);
+      } catch (error) {
+        return error instanceof RecordImportError ? error.kind : (error as Error).name;
+      }
+      return "taken";
+    };
+    expect(refusal({ events: [], record: "{}" })).toBe("notARecord");
+    expect(refusal({ events: [], record: "not json" })).toBe("malformedFile");
+    expect(
+      refusal({
+        events: [],
+        record: JSON.stringify({ format: "day-by-word-journal", version: 2 }),
+      }),
+    ).toBe("newerVersion");
+    const changed = [{ ...(record[1] as Record<string, unknown>), date: "2027-03-02" }];
+    expect(refusal({ events: record, record: file(changed) })).toBe("conflictingEvent");
+    expect(refusal({ events: [], record: 5 })).toBe("ReadingRequestError");
+    expect(refusal({ events: "no", record: file([]) })).toBe("ReadingRequestError");
+  });
+});
+
+describe("changing a plan's schedule (P29.15c)", () => {
+  const started = act([], "2027-03-01", enroll);
+  const enrollment = (started[0] as Record<string, string>)["enrollment"];
+  const change = (events: unknown[], today: string, fields: Record<string, unknown>) =>
+    newEvents(
+      { events, today, zone: "Europe/London", action: { kind: "change", enrollment, ...fields } },
+      catalog,
+      now,
+    );
+
+  it("makes one changed event from today with only the fields asked", () => {
+    const [event] = change(started, "2027-03-03", { readingDays: [1, 2, 3, 4, 5, 6] });
+    expect(event).toMatchObject({
+      kind: "changed",
+      enrollment,
+      from: "2027-03-03",
+      readingDays: [1, 2, 3, 4, 5, 6],
+    });
+    expect(event).not.toHaveProperty("behavior");
+    expect(event).not.toHaveProperty("start");
+  });
+
+  it("carries a new basis when changing to a finish date, and refuses one beyond the limit", () => {
+    const [event] = change(started, "2027-03-01", {
+      behavior: "finish-date",
+      finish: "2027-03-05",
+      limit: 2,
+    });
+    expect(event).toMatchObject({ behavior: "finish-date", finish: "2027-03-05", remaining: 3 });
+    expect(() =>
+      change(started, "2027-03-01", { behavior: "finish-date", finish: "2027-03-01", limit: 1 }),
+    ).toThrow(ReadingRequestError);
+  });
+
+  it("refuses a change that means nothing, a start once begun, and malformed days", () => {
+    expect(() => change(started, "2027-03-02", {})).toThrow(ReadingRequestError);
+    expect(() => change(started, "2027-03-02", { start: "2027-03-08" })).toThrow(
+      ReadingRequestError,
+    );
+    expect(() => change(started, "2027-03-02", { readingDays: [3, 1] })).toThrow(
+      ReadingRequestError,
+    );
+    expect(() => change(started, "2027-03-02", { behavior: "calendar" })).toThrow(
+      ReadingRequestError,
+    );
+  });
+
+  it("moves the start of a plan not yet begun, never before today", () => {
+    const later = act([], "2027-03-01", { ...enroll, start: "2027-03-08" });
+    const id = (later[0] as Record<string, string>)["enrollment"];
+    const move = (start: string) =>
+      newEvents(
+        { events: later, today: "2027-03-02", action: { kind: "change", enrollment: id, start } },
+        catalog,
+        now,
+      );
+    expect(move("2027-03-15")[0]).toMatchObject({ kind: "changed", start: "2027-03-15" });
+    expect(() => move("2027-03-01")).toThrow(ReadingRequestError);
+  });
+
+  it("previews the finish now and with the change, and the later date beyond the limit", () => {
+    const preview = (fields: Record<string, unknown>) =>
+      changePreview(
+        { events: started, today: "2027-03-01", action: { kind: "change", enrollment, ...fields } },
+        catalog,
+      );
+    expect(preview({ readingDays: [1, 3] }).text).toMatch(
+      /^Now: finish about .+\. With this change: finish about .+\.$/,
+    );
+    expect(preview({}).fits).toBe(false);
+    const tight = preview({ behavior: "finish-date", finish: "2027-03-01", limit: 1 });
+    expect(tight.fits).toBe(false);
+    expect(tight.later).toBe("2027-03-03");
   });
 });

@@ -385,6 +385,46 @@ describe("the compute endpoints' refusals (P17.7)", () => {
   });
 });
 
+describe("importing a record (P29.14c)", () => {
+  it("checks a file with the catalog served, answers what it would add, and refuses by kind", async () => {
+    const post = (body: unknown) =>
+      fetch(`${production.base}/api/v1/import`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    const record = JSON.stringify({ format: "day-by-word-journal", version: 1, events: [] });
+    const empty = await post({ events: [], record });
+    expect(empty.status).toBe(200);
+    expect(empty.headers.get("cache-control")).toBe("no-store");
+    expect(await empty.json()).toMatchObject({ added: [], held: 0, plans: [], marks: 0 });
+
+    // A record the app exported (tests/fixtures/records/from-app.json) imports here.
+    const fromApp = readFileSync(
+      new URL("../../../tests/fixtures/records/from-app.json", import.meta.url),
+      "utf8",
+    );
+    const app = await post({ events: [], record: fromApp });
+    expect(app.status).toBe(200);
+    expect(await app.json()).toMatchObject({
+      plans: [{ plan: "gospels-at-your-pace", version: 1, title: "Gospels at your pace" }],
+      unknown: [],
+      marks: 1,
+      inert: 0,
+    });
+
+    for (const [file, kind] of [
+      [JSON.stringify({ format: "something-else" }), "notARecord"],
+      [JSON.stringify({ format: "day-by-word-journal", version: 2, events: [] }), "newerVersion"],
+      ["{not json", "malformedFile"],
+    ] as const) {
+      const refused = await post({ events: [], record: file });
+      expect(refused.status).toBe(422);
+      expect(((await refused.json()) as { error?: string }).error).toBe(kind);
+    }
+  });
+});
+
 describe("the production server", () => {
   for (const testCase of fixture.cases) {
     const { path, environment } = testCase.input;

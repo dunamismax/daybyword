@@ -121,6 +121,7 @@ async function act(action) {
     action,
   });
   await keep(answer.events);
+  if (action.kind === "enroll") keepStorage();
   // This browser now holds a record: Today and Progress show their loading
   // words, not the empty state, until Today's cards are kept (theme.js).
   try {
@@ -134,6 +135,29 @@ async function act(action) {
     sessionStorage.setItem("dbw.last-action", answer.events.at(-1)?.id ?? "");
   } catch {
     // Without session storage, Undo is offered for today's marks only.
+  }
+}
+
+/**
+ * Asks the browser to keep this site's storage, so a record is not cleared
+ * after a time without a visit (docs/decisions.md E66): only where the
+ * browser answers without asking the reader. Firefox would show a prompt,
+ * which reports as "prompt", so it is not asked; Safari has no such
+ * permission to query and decides by itself, without a prompt.
+ */
+async function keepStorage() {
+  if (!navigator.storage?.persist) return;
+  try {
+    if (await navigator.storage.persisted()) return;
+    let state = "unknown";
+    try {
+      state = (await navigator.permissions.query({ name: "persistent-storage" })).state;
+    } catch {
+      // No such permission to ask about (Safari): the browser decides quietly.
+    }
+    if (state !== "prompt") await navigator.storage.persist();
+  } catch {
+    // The browser keeps the storage as it chooses; export remains the backup.
   }
 }
 
@@ -599,6 +623,106 @@ if (progressView) {
   });
 }
 
+// MARK: Changing a plan's schedule (P29.15c)
+
+/**
+ * The change a History form describes: only what differs from the plan's
+ * arrangement today (its data-was attributes), so an unchanged field is
+ * not sent. A change to a finish date sends the finish and the limit.
+ */
+function changeActionOf(form) {
+  const action = { kind: "change", enrollment: form.dataset.change };
+  const start = form.querySelector('input[name="start"]');
+  if (start?.value && start.value !== start.dataset.was) action.start = start.value;
+  const chosen = form.querySelector('input[name="behavior"]:checked')?.value;
+  const behavior = chosen ?? form.dataset.behavior;
+  if (chosen && chosen !== form.dataset.behavior) action.behavior = chosen;
+  const days = [...form.querySelectorAll('input[name="day"]:checked')].map((day) =>
+    Number(day.value),
+  );
+  if (days.join(",") !== form.querySelector("fieldset[data-was]")?.dataset.was) {
+    action.readingDays = days;
+  }
+  if (behavior === "finish-date") {
+    const finish = form.querySelector('input[name="finish"]');
+    const limit = form.querySelector('input[name="limit"]');
+    if (action.behavior || finish.value !== finish.dataset.was) action.finish = finish.value;
+    if (action.behavior || limit.value !== limit.dataset.was) action.limit = Number(limit.value);
+  }
+  return action;
+}
+
+/** Shows what the form's change would do, from the engine on the server, and allows Apply when it fits. */
+async function previewChange(form) {
+  const action = changeActionOf(form);
+  const behavior = action.behavior ?? form.dataset.behavior;
+  const finishDate = form.querySelector("[data-finish-date]");
+  if (finishDate) finishDate.hidden = behavior !== "finish-date";
+  const preview = form.querySelector("[data-change-preview]");
+  const apply = form.querySelector("[data-change-apply]");
+  const useLater = form.querySelector("[data-use-later]");
+  apply.disabled = true;
+  useLater.hidden = true;
+  delete form.dataset.later;
+  const asks = Object.keys(action).length > 2;
+  if (!asks || action.readingDays?.length === 0) {
+    preview.textContent = preview.dataset.nothing ?? preview.textContent;
+    return;
+  }
+  try {
+    const answer = await post("/api/v1/preview", {
+      events: await events(),
+      today: today(),
+      action,
+    });
+    preview.textContent = answer.text ?? "";
+    apply.disabled = !answer.fits;
+    if (answer.later) {
+      form.dataset.later = answer.later;
+      useLater.hidden = false;
+    }
+  } catch {
+    preview.textContent = form.dataset.changeProblemText ?? "";
+  }
+}
+
+if (progressView) {
+  progressView.addEventListener("change", (event) => {
+    const form = event.target instanceof Element ? event.target.closest("form[data-change]") : null;
+    if (form) previewChange(form);
+  });
+  progressView.addEventListener("click", (event) => {
+    const button =
+      event.target instanceof Element ? event.target.closest("[data-use-later]") : null;
+    const form = button?.closest("form[data-change]");
+    if (!form?.dataset.later) return;
+    form.querySelector('input[name="finish"]').value = form.dataset.later;
+    previewChange(form);
+  });
+  progressView.addEventListener("submit", async (event) => {
+    const form = event.target instanceof Element ? event.target.closest("form[data-change]") : null;
+    if (!form) return;
+    event.preventDefault();
+    const apply = form.querySelector("[data-change-apply]");
+    const problem = form.querySelector("[data-change-problem]");
+    apply.disabled = true;
+    try {
+      await act(changeActionOf(form));
+      const enrollment = form.dataset.change;
+      await showProgress();
+      // The plan's newest change says what was done ("Changed the reading days from …").
+      say(
+        progressView
+          .querySelector(`details[data-history="${CSS.escape(enrollment)}"] [data-changes] li`)
+          ?.textContent?.trim(),
+      );
+    } catch {
+      show(problem, form.dataset.changeProblemText);
+      apply.disabled = false;
+    }
+  });
+}
+
 /**
  * The next four weeks of a plan as a calendar file (P13.4): the engine's
  * days ahead from the server, saved as a download. Nothing is kept there.
@@ -732,6 +856,95 @@ if (yourData) {
     link.download = "Day by Word reading record.json";
     link.click();
     URL.revokeObjectURL(link.href);
+  });
+
+  // Import (P29.14c): the file is checked by the engine on the server,
+  // which keeps nothing; its answer is shown, and only once the reader
+  // confirms are the added events kept here.
+  const importFile = yourData.querySelector("[data-import-file]");
+  const importPreview = yourData.querySelector("[data-import-preview]");
+  const importFacts = yourData.querySelector("[data-import-facts]");
+  const importConfirm = yourData.querySelector("[data-import-confirm]");
+  let waitingImport;
+
+  const refusalWords = {
+    tooLarge: yourData.dataset.importTooLarge,
+    notARecord: yourData.dataset.importNotARecord,
+    newerVersion: yourData.dataset.importNewer,
+    conflictingEvent: yourData.dataset.importConflict,
+  };
+  const closeImport = () => {
+    waitingImport = undefined;
+    importPreview.hidden = true;
+    importFile.value = "";
+  };
+  const refuseImport = (words) => {
+    closeImport();
+    show(status, words);
+  };
+
+  yourData.querySelector("[data-import]")?.addEventListener("click", () => {
+    show(status, "");
+    importFile.click();
+  });
+
+  importFile?.addEventListener("change", async () => {
+    const file = importFile.files?.[0];
+    if (!file) return;
+    // The engine's own limit (docs/engine.md, "Importing a record"), checked
+    // here too so a large file is never sent.
+    if (file.size > 4_194_304) return refuseImport(refusalWords.tooLarge);
+    let answer;
+    try {
+      const response = await fetch("/api/v1/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ events: await events(), record: await file.text() }),
+      });
+      if (response.status === 413) return refuseImport(refusalWords.tooLarge);
+      if (response.status === 422) {
+        const { error } = await response.json();
+        return refuseImport(refusalWords[error] ?? yourData.dataset.importUnreadable);
+      }
+      if (!response.ok) return refuseImport(yourData.dataset.importOffline);
+      answer = await response.json();
+    } catch {
+      return refuseImport(yourData.dataset.importOffline);
+    }
+    importFacts.replaceChildren(
+      ...answer.lines.map((line) => {
+        const item = document.createElement("li");
+        item.textContent = line;
+        return item;
+      }),
+    );
+    waitingImport = answer;
+    importConfirm.hidden = answer.added.length === 0;
+    importPreview.hidden = false;
+    importPreview.querySelector("#import-title")?.focus();
+  });
+
+  yourData.querySelector("[data-import-cancel]")?.addEventListener("click", () => {
+    closeImport();
+    yourData.querySelector("[data-import]")?.focus();
+  });
+
+  importConfirm?.addEventListener("click", async () => {
+    const answer = waitingImport;
+    if (!answer) return;
+    await keep(answer.added);
+    // Today's kept cards were made from the record before; they are made
+    // again on the next visit online, and the page knows it holds a record.
+    try {
+      localStorage.setItem("dbw.today-ahead", "{}");
+    } catch {
+      // Without storage the empty state may show for a moment.
+    }
+    root.dataset.record = "";
+    keepStorage();
+    closeImport();
+    show(status, yourData.dataset.imported);
+    yourData.querySelector("[data-import]")?.focus();
   });
 
   yourData.querySelector("[data-delete-everything]")?.addEventListener("click", async () => {

@@ -173,11 +173,21 @@ struct SettingsView: View {
                 Section {
                     // Written only when asked for, and removed when the sheet closes (P29.10).
                     Button("Export my reading record") {
-                        do { ShareSheet.present(try library.export().file()) } catch {
+                        do {
+                            let record = try library.export()
+                            #if DEBUG
+                                // UI tests import this copy again (ImportRecordRow).
+                                if let path = UserDefaults.standard.string(forKey: "recordFile") {
+                                    try record.data.write(to: URL(fileURLWithPath: path), options: .atomic)
+                                }
+                            #endif
+                            ShareSheet.present(try record.file())
+                        } catch {
                             failure = String(
                                 localized: "The record could not be exported: \(String(describing: error))")
                         }
                     }
+                    ImportRecordRow()
                     Button("Delete everything on this device", role: .destructive) { confirmingDelete = true }
                     if let failure {
                         Text(verbatim: failure).foregroundStyle(Palette.danger)
@@ -187,7 +197,7 @@ struct SettingsView: View {
                 } footer: {
                     Group {
                         Text(
-                            "Your plans and reading record are kept only on this device. The export is a JSON file of everything you've done."
+                            "Your plans and reading record are kept only on this device. The export is a JSON file of everything you've done, and importing one brings a record here from the web or another device."
                         )
                     }
                     .sectionNote()

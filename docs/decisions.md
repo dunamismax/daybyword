@@ -1843,3 +1843,23 @@ passed by `RecordImport` (Swift) and `importRecord` (TypeScript); a
 property test splits every journal case into what is held and a record
 of the rest and finds the whole journal again, with nothing added on a
 second import.
+
+### E66. Asking the browser to keep the record, only where it does not ask the reader
+
+*2026-12-02, agent (P29.14c).* A browser may clear a site's storage after a
+time without a visit, and the web keeps the reader's record only there.
+`navigator.storage.persist()` asks it not to. P29.14c asked whether to call
+it when a plan is started. **Yes, when a plan is started or a record
+imported, but only where the browser answers without asking the reader**:
+when the `persistent-storage` permission reports `prompt` (Firefox, which
+would show its own permission prompt), it is not called; where it reports
+`granted` (Chrome, for a site it judges the reader uses), or the browser has
+no such permission to query (Safari, which decides by itself), it is.
+
+**Why:** a prompt the reader did not ask for is a pop-up, which AGENTS.md
+§3 rules out, and notification permission is asked for only when the reader
+chooses a reminder, by the same reasoning. Where no prompt shows, the call
+costs nothing and can keep a record from being cleared. It never stands in
+for export and import, which remain the backup the interface names, and a
+site on the iPhone's Home Screen is not cleared by Safari in any case.
+

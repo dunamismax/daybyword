@@ -254,3 +254,69 @@ private let gospels = PlanID("gospels-at-your-pace")!
     #expect(SharedFiles.present.isEmpty)
     #expect(!FileManager.default.fileExists(atPath: record.path))
 }
+
+/// Import (P29.14b): a record exported, everything deleted, and the record
+/// imported gives back the same journal; importing it again adds nothing.
+@MainActor
+@Test func importingAnExportedRecordGivesItBack() throws {
+    let library = try library()
+    let id = try library.start(
+        .init(plan: gospels, version: 1, behavior: .pace, start: library.today, readingDays: [1, 2, 3, 4, 5]))
+    try library.record(.marked(.init(.completed, assignment: 1, date: library.today)), enrollment: id)
+    let before = try #require(library.journal?.events)
+    let text = String(decoding: try library.export().data, as: UTF8.self)
+
+    try library.deleteEverything()
+    #expect(library.activeEnrollments.isEmpty)
+
+    let preview = try library.previewImport(text)
+    #expect(preview.added.count == 2)
+    #expect(preview.plans.map(\.plan) == [gospels])
+    #expect(preview.marks == 1)
+    #expect(preview.held == 0)
+    // The preview writes nothing.
+    #expect(library.activeEnrollments.isEmpty)
+
+    try library.importRecord(text)
+    #expect(library.journal?.events == before)
+    #expect(library.activeEnrollments[0].today(library.today).status == .done)
+
+    let again = try library.importRecord(text)
+    #expect(again.added.isEmpty)
+    #expect(again.held == 2)
+    #expect(library.journal?.events == before)
+}
+
+/// A refused file writes nothing, and says why by its kind.
+@MainActor
+@Test func aRefusedRecordChangesNothing() throws {
+    let library = try library()
+    try library.start(
+        .init(plan: gospels, version: 1, behavior: .pace, start: library.today, readingDays: [1, 2, 3, 4, 5]))
+    let before = try #require(library.journal?.events)
+    #expect(throws: RecordImportError.notARecord) {
+        try library.importRecord(#"{"format": "something-else", "version": 1, "events": []}"#)
+    }
+    #expect(throws: RecordImportError.newerVersion(2)) {
+        try library.importRecord(#"{"format": "day-by-word-journal", "version": 2, "events": []}"#)
+    }
+    #expect(library.journal?.events == before)
+    #expect(ImportRecordRow.words(for: .newerVersion(2)).contains("newer version"))
+}
+
+/// A record the web exported imports in the app (P29.14b), from the shared
+/// fixture tests/fixtures/records/from-web.json; the web imports the app's.
+@MainActor
+@Test func aRecordFromTheWebImports() throws {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().appending(path: "tests/fixtures/records/from-web.json")
+    let text = try String(contentsOf: url, encoding: .utf8)
+    let library = try library()
+    let preview = try library.previewImport(text)
+    #expect(preview.plans.map(\.plan) == [PlanID("proverbs-through-the-month")!])
+    #expect(preview.marks == 1)
+    #expect(preview.unknown.isEmpty)
+    try library.importRecord(text)
+    #expect(library.activeEnrollments.count == 1)
+    #expect(library.journal?.inert.isEmpty == true)
+}

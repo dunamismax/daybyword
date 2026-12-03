@@ -105,6 +105,13 @@
   id="your-data-section"
   data-delete-confirm={text("settings.delete-confirm")}
   data-deleted={text("settings.deleted")}
+  data-imported={text("settings.imported")}
+  data-import-too-large={text("settings.import-too-large")}
+  data-import-not-a-record={text("settings.import-not-a-record")}
+  data-import-newer={text("settings.import-newer")}
+  data-import-unreadable={text("settings.import-unreadable")}
+  data-import-conflict={text("settings.import-conflict")}
+  data-import-offline={text("settings.import-offline")}
 >
   <h2 class="mt-0 mb-s text-reference-list" id="your-data">{text("settings.your-data")}</h2>
   <p>{text("settings.data-note")}</p>
@@ -112,9 +119,28 @@
     <button type="button" class="button button-secondary" data-export>
       {text("settings.export")}
     </button>
+    <button type="button" class="button button-secondary" data-import>
+      {text("settings.import")}
+    </button>
+    <input type="file" accept=".json,application/json" hidden data-import-file />
     <button type="button" class="button button-secondary text-danger" data-delete-everything>
       {text("settings.delete")}
     </button>
+  </div>
+  <p class="text-caption text-text-muted">{text("settings.import-note")}</p>
+  <div class="mt-s" data-import-preview hidden>
+    <h3 class="mt-0 mb-xs text-body font-semibold" id="import-title" tabindex="-1">
+      {text("settings.import-title")}
+    </h3>
+    <ul class="mt-0 mb-s" data-import-facts></ul>
+    <div class="actions flex flex-wrap gap-xs">
+      <button type="button" class="button button-primary" data-import-confirm>
+        {text("settings.import-confirm")}
+      </button>
+      <button type="button" class="button button-secondary" data-import-cancel>
+        {text("settings.import-cancel")}
+      </button>
+    </div>
   </div>
   <p class="mb-0 text-caption text-text-muted" role="status" data-data-status hidden></p>
 </section>

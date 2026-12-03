@@ -14,12 +14,14 @@ import {
   coverage,
   coverageByBook,
   bibleTranslation,
+  changeOf,
   chaptersPassage,
   CivilDateError,
   civilDateText,
   daysInMonth,
   eventIDMilliseconds,
   foldJournal,
+  importRecord,
   isEventID,
   Journal,
   JournalError,
@@ -29,7 +31,9 @@ import {
   isFinished,
   previewing,
   progressCounts,
+  RecordImportError,
   recentDays,
+  readingDayFrom,
   recordSlots,
   streak,
   ReferenceFormatter,
@@ -48,6 +52,7 @@ import {
   type NamingConvention,
   type Reading,
   type ReturnChoice,
+  type Change,
   type TodayStatus,
 } from "#lib/domain/index.ts";
 import { placeInPrint, referenceOf, type Reference } from "#lib/reference.ts";
@@ -506,6 +511,46 @@ export interface PlanRecord {
     /** Whether the readings ahead can go to a calendar (P13.4). */
     readonly calendar?: true;
   };
+  /** The plan's arrangement today, for Change schedule (P29.15c); absent when it cannot change. */
+  readonly scheduling?: Scheduling;
+}
+
+/** What Change schedule starts from: the arrangement today and what may change. */
+export interface Scheduling {
+  readonly calendar: boolean;
+  readonly behaviors: readonly Behavior[];
+  readonly behavior: Behavior;
+  readonly readingDays: readonly number[];
+  /** The start, while the plan has not begun; it may move only then. */
+  readonly start?: string;
+  /** The finish date in force, or the one at a reading each reading day. */
+  readonly finish: string;
+  readonly limit: number;
+}
+
+/** Change schedule's starting point, for a plan being read (not paused, finished or stopped). */
+function schedulingOf(enrollment: Enrollment, date: CivilDate): Scheduling {
+  const now = enrollment.arrangement(date);
+  const calendar = enrollment.plan.schedule === "day-of-month";
+  const unread = enrollment.plan.assignments.filter(
+    (assignment) => enrollment.state({ assignment: assignment.id }) === "unread",
+  ).length;
+  const from = civilDateText(enrollment.start) > civilDateText(date) ? enrollment.start : date;
+  const finish =
+    todayOf(enrollment, date).schedule?.finish ??
+    readingDayFrom(enrollment, Math.max(unread, 1), from) ??
+    date;
+  return {
+    calendar,
+    behaviors: enrollment.plan.behaviors,
+    behavior: now.behavior,
+    readingDays: now.readingDays,
+    ...(!calendar && civilDateText(enrollment.start) > civilDateText(date)
+      ? { start: civilDateText(enrollment.start) }
+      : {}),
+    finish: civilDateText(finish),
+    limit: now.limit ?? 2,
+  };
 }
 
 const changedFields = [
@@ -752,6 +797,9 @@ export function progressPage(
       start: civilDateText(enrollment.start),
       today: civilDateText(date),
       actions: planActions(journal, enrollment, date, finished),
+      ...(enrollment.ended === undefined && !enrollment.isPaused(date) && !finished
+        ? { scheduling: schedulingOf(enrollment, date) }
+        : {}),
       ended: enrollment.ended !== undefined,
       counts:
         total === 1
@@ -876,6 +924,113 @@ function enrolledEvent(
   } as JournalEvent;
 }
 
+/**
+ * The change an action asks for, from today (P29.15c): only the fields it
+ * names. The start may move only while the plan has not begun, and never
+ * before today; reading days are weekdays 1–7, in order, none twice.
+ */
+function changeAction(
+  action: Record<string, unknown>,
+  enrollment: Enrollment,
+  today: CivilDate,
+): Change {
+  const change: { -readonly [K in keyof Change]: Change[K] } = { from: today };
+  if (action["start"] !== undefined) {
+    const start = date(action["start"], "start");
+    if (civilDateText(enrollment.start) <= civilDateText(today)) {
+      throw new ReadingRequestError("the plan has begun, so its start stays");
+    }
+    if (civilDateText(start) < civilDateText(today)) {
+      throw new ReadingRequestError("the start is before today");
+    }
+    change.start = start;
+  }
+  if (action["readingDays"] !== undefined) {
+    const days = action["readingDays"];
+    if (
+      !Array.isArray(days) ||
+      days.length === 0 ||
+      days.some(
+        (day, index) =>
+          !Number.isInteger(day) || day < 1 || day > 7 || (index > 0 && day <= days[index - 1]),
+      )
+    ) {
+      throw new ReadingRequestError("readingDays is not a list of weekdays");
+    }
+    change.readingDays = days as number[];
+  }
+  if (action["behavior"] !== undefined) {
+    const behavior = action["behavior"];
+    if (behavior !== "pace" && behavior !== "finish-date" && behavior !== "calendar") {
+      throw new ReadingRequestError("behavior is not one Day by Word knows");
+    }
+    change.behavior = behavior;
+  }
+  if (action["finish"] !== undefined) {
+    const finish = date(action["finish"], "finish");
+    if (civilDateText(finish) < civilDateText(today)) {
+      throw new ReadingRequestError("the finish is before today");
+    }
+    change.finish = finish;
+  }
+  if (action["limit"] !== undefined) change.limit = integer(action["limit"], "limit", 1, 10);
+  return change;
+}
+
+/**
+ * What a change to a plan's schedule would do (P29.15c), before the reader
+ * applies it: the finish date's load, or the later date within the limit,
+ * as when starting; and where the plan is heading now and with the change.
+ */
+export function changePreview(
+  body: unknown,
+  catalog: ServedCatalog,
+): { readonly text: string; readonly fits: boolean; readonly later?: string } {
+  const fields = record(body);
+  const { journal, today } = journalRequest(body, catalog);
+  const action = record(fields["action"]);
+  const enrollment = journal.enrollments.find((candidate) => candidate.id === action["enrollment"]);
+  if (!enrollment) throw new ReadingRequestError("there is no such plan in the journal");
+  const candidate = changeOf(enrollment, changeAction(action, enrollment, today));
+  const after = previewing(journal, candidate, enrollment.id);
+  const inert = after?.inert.find((entry) => entry.event === after.events.at(-1)?.id);
+  const changed = after?.enrollments.find((entry) => entry.id === enrollment.id);
+  if (!after || !changed || inert) {
+    return { text: text("history.change-nothing"), fits: false };
+  }
+  const outlook = (which: Enrollment) => {
+    const day = todayOf(which, today);
+    if (day.schedule)
+      return text("history.change-finish-by", { date: dayText(day.schedule.finish) });
+    if (day.projection?.plan) {
+      return text("history.change-finish-about", { date: dayText(day.projection.plan) });
+    }
+    return listText(
+      which
+        .arrangement(today)
+        .readingDays.map((day) => text(`weekday.${weekdayKeys[day - 1] ?? "monday"}`)),
+    );
+  };
+  const schedule = todayOf(changed, today).schedule;
+  const limit = schedule?.limit;
+  if (schedule && limit !== undefined && schedule.most > limit && schedule.finishWithinLimit) {
+    return {
+      text: text("start.too-many", {
+        finish: dayText(schedule.finish),
+        most: String(schedule.most),
+        limit: String(limit),
+        later: dayText(schedule.finishWithinLimit),
+      }),
+      fits: false,
+      later: civilDateText(schedule.finishWithinLimit),
+    };
+  }
+  return {
+    text: text("history.change-preview", { now: outlook(enrollment), after: outlook(changed) }),
+    fits: true,
+  };
+}
+
 /** A candidate enrollment's schedule on its first day: the finish date's load. */
 function scheduleOf(journal: Journal, enrolled: JournalEvent & { start: CivilDate }) {
   const after = new Journal([...journal.events, enrolled], journal.plans);
@@ -966,6 +1121,34 @@ export function newEvents(
       // is refused; the start page shows why, and the later date that fits.
       const schedule = scheduleOf(journal, enrolled);
       if (schedule && schedule.most > (schedule.limit ?? Infinity)) {
+        throw new ReadingRequestError("the finish date needs more readings a day than the limit");
+      }
+      break;
+    }
+    case "change": {
+      const enrollment = journal.enrollments.find(
+        (candidate) => candidate.id === action["enrollment"],
+      );
+      if (!enrollment) throw new ReadingRequestError("there is no such plan in the journal");
+      const latest = journal.events
+        .filter((event) => event.enrollment === enrollment.id)
+        .map((event) => eventIDMilliseconds(event.id))
+        .reduce((a, b) => Math.max(a, b), eventIDMilliseconds(enrollment.id));
+      made = [
+        {
+          ...changeOf(enrollment, changeAction(action, enrollment, today)),
+          id: newID(Math.max(now.getTime(), latest + 1)),
+          enrollment: enrollment.id,
+          at,
+          zone,
+          device,
+        } as JournalEvent,
+      ];
+      // A finish date beyond the reader's limit is refused, as at the start.
+      const after = new Journal([...journal.events, ...made], journal.plans);
+      const changed = after.enrollments.find((candidate) => candidate.id === enrollment.id);
+      const schedule = changed ? todayOf(changed, today).schedule : undefined;
+      if (schedule && schedule.limit !== undefined && schedule.most > schedule.limit) {
         throw new ReadingRequestError("the finish date needs more readings a day than the limit");
       }
       break;
@@ -1112,3 +1295,94 @@ export function calendarFor(
     file: calendarFile(events, { stamp: options.stamp, description: text("calendar.description") }),
   };
 }
+
+/** A plan a reading record starts, named for the preview. */
+export interface ImportedPlan {
+  readonly enrollment: EventID;
+  readonly plan: string;
+  readonly version: number;
+  /** The plan's title, when this catalog has it. */
+  readonly title?: string;
+}
+
+/** What importing a reading record would add (docs/engine.md, "Importing a record"). */
+export interface ImportAnswer {
+  /** The events to keep, in their wire form, in journal order. */
+  readonly added: Record<string, unknown>[];
+  readonly held: number;
+  readonly plans: ImportedPlan[];
+  readonly unknown: ImportedPlan[];
+  readonly marks: number;
+  readonly inert: number;
+  /** The preview in words, one fact a line, from the string table. */
+  readonly lines: string[];
+}
+
+/**
+ * Reads a reading record against the journal the browser holds (BUILD.md
+ * P29.14c): POST { events, record }, `record` the file's text. Answers with
+ * what the import would add, which the browser keeps once the reader
+ * confirms; a refused file throws `RecordImportError`, whose kind the
+ * browser shows in words. Nothing is kept here.
+ */
+export function importAnswer(body: unknown, catalog: ServedCatalog): ImportAnswer {
+  const fields = record(body);
+  const events = fields["events"];
+  if (!Array.isArray(events) || events.length > mostEvents) {
+    throw new ReadingRequestError("events is not a list of events");
+  }
+  const file = fields["record"];
+  if (typeof file !== "string") throw new ReadingRequestError("record is not text");
+  const plans = catalog.plans.map((entry) => entry.plan);
+  let held: Journal;
+  try {
+    held = foldJournal(events, plans);
+  } catch (error) {
+    if (error instanceof JournalError) throw new ReadingRequestError(error.message);
+    throw error;
+  }
+  const result = importRecord(file, held.events, plans);
+  const named = (started: { enrollment: EventID; plan: string; version: number }) => {
+    const title = catalog.plans.find(
+      (entry) => entry.id === started.plan && entry.version === started.version,
+    )?.title;
+    return {
+      enrollment: started.enrollment,
+      plan: started.plan,
+      version: started.version,
+      ...(title === undefined ? {} : { title }),
+    };
+  };
+  const plansAdded = result.plans.map(named);
+  const lines =
+    result.added.length === 0
+      ? [text("settings.import-nothing-new")]
+      : [
+          ...(plansAdded.length === 0
+            ? []
+            : [
+                text("settings.import-plans", {
+                  plans: listText(plansAdded.map((plan) => plan.title ?? plan.plan)),
+                }),
+              ]),
+          text("settings.import-marks", { count: String(result.marks) }),
+          ...(result.held === 0
+            ? []
+            : [text("settings.import-held", { count: String(result.held) })]),
+          ...(result.unknown.length === 0
+            ? []
+            : [text("settings.import-unknown", { count: String(result.unknown.length) })]),
+          text("settings.import-keeps"),
+        ];
+  return {
+    added: result.added.map(journalEventWire),
+    held: result.held,
+    plans: plansAdded,
+    unknown: result.unknown.map(named),
+    marks: result.marks,
+    inert: result.inert,
+    lines,
+  };
+}
+
+export { RecordImportError };

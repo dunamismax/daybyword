@@ -34,6 +34,8 @@ final class Library {
     var onChange: (@MainActor () -> Void)?
 
     private let store: JournalStore?
+    /// The journal on disk, for the record's import (Library+Data).
+    var journalStore: JournalStore? { store }
     private let clock: () -> Date
     private let zone: () -> TimeZone
 

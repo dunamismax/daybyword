@@ -664,6 +664,24 @@ Moving the start date later never removes a reading made before it.
 to 1–6 from that date: the finish at the plan's pace moves from Wednesday
 17 March to Tuesday 16 March.
 
+**What a reader may change, and from when** (*app convention*, P29.15a;
+the same in the app and on the web). Every change is from today. Reading
+days, on any plan. Between *Continue at my pace* and *Work toward a
+finish date* where the plan permits both; a change to a finish date sends
+the finish and the limit, and the interface shows the schedule's load, and
+offers the earliest finish within the limit when the load is beyond it, as
+when starting; a change whose finish needs more than the limit is refused.
+The finish date and the limit alone, on a finish-date arrangement. The
+start date only while the plan has not begun, and never before today: the
+engine lets a start move later at any time ("a start moved later keeps
+what was read"), but once readings are under way that is a return
+choice's work, not a schedule change. A **calendar plan** changes only its
+reading days, which decide its reminders and nothing else; it keeps its
+behavior (`notPermitted` otherwise) and joins on the day it was started.
+The reminder is changed where reminders are set (Settings). The cases in
+`tests/fixtures/changing.json` cover each, and both runtimes pass them; a
+change that would be inert is never recorded.
+
 Pausing ("This plan is paused.") stops reminders, the welcome and the
 streak for the paused days, and nothing else; the reader can still read
 and mark.

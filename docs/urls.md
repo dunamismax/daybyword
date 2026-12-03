@@ -61,8 +61,10 @@ pages (Today, Progress, Settings) carry neither.
 The browser's compute endpoints, which take the journal this browser
 keeps as JSON and store nothing (E52): `POST /api/v1/today` (Today's
 cards), `POST /api/v1/events` (the events an action makes),
-`POST /api/v1/progress` (Progress) and `POST /api/v1/preview` (a finish
-date's load, before starting).
+`POST /api/v1/progress` (Progress), `POST /api/v1/preview` (a finish
+date's load, before starting, or a schedule change's effect, before it is
+applied) and `POST /api/v1/import` (what importing a reading record would
+add, P29.14c).
 
 Reserved for later phases, so nothing else takes them: the rest of
 `/api/v1/…` (sync, P14; a JSON 404 until an endpoint claims an address), `/about`, `/privacy`, and `/terms` (public

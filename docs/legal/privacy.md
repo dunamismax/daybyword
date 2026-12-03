@@ -11,7 +11,7 @@ every statement true of the code and the server.*
 
 ---
 
-**Effective:** 30 November 2026
+**Effective:** 2 December 2026
 
 ## The short version
 
@@ -50,8 +50,9 @@ nothing else needs deleting.
 - **Pages.** Your browser asks daybyword.com for pages and the site's own
   files, as with any website. Nothing on a page is loaded from another
   site.
-- **Working out Today and Progress.** To show Today and Progress, and to
-  record a new mark, your browser sends your reading record (the plans you
+- **Working out Today and Progress.** To show Today and Progress, to
+  record a mark or a schedule change, and to check a record you import,
+  your browser sends your reading record (the plans you
   started and what you marked, with their dates), with the settings that
   shape the page (book names, the way you read, your translation, and
   whether to show reading days in a row), to daybyword.com. The server

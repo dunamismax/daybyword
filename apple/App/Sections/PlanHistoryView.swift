@@ -14,6 +14,7 @@ struct PlanHistoryView: View {
     /// The day a reading marked read here is kept on.
     @State private var readOn = Date.now
     @State private var confirmingEnd = false
+    @State private var changingSchedule = false
     /// The reminder time to offer for the calendar file, while asking.
     @State private var calendarTime: WallTime?
     @State private var failure: String?
@@ -115,6 +116,9 @@ struct PlanHistoryView: View {
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("The calendar keeps these dates. If your plan moves, add the weeks again.")
+        }
+        .sheet(isPresented: $changingSchedule) {
+            ChangeScheduleView(enrollmentID: enrollmentID)
         }
         .confirmationDialog(
             "Stop following this plan?", isPresented: $confirmingEnd, titleVisibility: .visible
@@ -250,6 +254,9 @@ struct PlanHistoryView: View {
             if enrollment.isPaused(today) {
                 Button("Resume this plan") { record(.resumed(from: today, basis: nil)) }
             } else if !enrollment.isFinished {
+                // Reading days, the schedule, a finish date (P29.15b).
+                Button("Change schedule…") { changingSchedule = true }
+                    .accessibilityHint(Text("Shows the change before anything is recorded."))
                 Button("Pause this plan") { record(.paused(from: today)) }
                 Button("Add the next four weeks to a calendar…") {
                     // At the reminder time, or all day, when the plan has one.

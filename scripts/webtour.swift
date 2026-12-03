@@ -287,7 +287,9 @@ final class DevTools: TourBrowser {
             case .data(let data): text = String(decoding: data, as: UTF8.self)
             @unknown default: continue
             }
-            guard let json = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { continue }
+            guard let json = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else {
+                continue
+            }
             if let event = json["method"] as? String {
                 events.append(event)
                 // A confirm() the page asks (Skip, Delete everything) is
@@ -358,7 +360,8 @@ final class DevTools: TourBrowser {
         var down: [String: Any] = ["type": "keyDown", "key": name, "code": name, "windowsVirtualKeyCode": code]
         if key == .enter { down["text"] = "\r" }
         await send("Input.dispatchKeyEvent", down)
-        await send("Input.dispatchKeyEvent", ["type": "keyUp", "key": name, "code": name, "windowsVirtualKeyCode": code])
+        await send(
+            "Input.dispatchKeyEvent", ["type": "keyUp", "key": name, "code": name, "windowsVirtualKeyCode": code])
     }
 
     func screenshot(to file: URL) async {
@@ -459,9 +462,11 @@ var chromeBrowser: DevTools?
 switch browser {
 case "firefox", "safari":
     if browser == "firefox" {
-        guard let gecko = ["/opt/homebrew/bin/geckodriver", "/usr/local/bin/geckodriver"].first(where: {
-            FileManager.default.isExecutableFile(atPath: $0)
-        }) else { fail("geckodriver is not installed (brew install geckodriver)") }
+        guard
+            let gecko = ["/opt/homebrew/bin/geckodriver", "/usr/local/bin/geckodriver"].first(where: {
+                FileManager.default.isExecutableFile(atPath: $0)
+            })
+        else { fail("geckodriver is not installed (brew install geckodriver)") }
         _ = start(gecko, ["--port", String(driverPort)])
     } else {
         _ = start("/usr/bin/safaridriver", ["--port", String(driverPort)])
@@ -488,7 +493,9 @@ case "chrome":
         ])
     await waitUntilAnswering("\(base)/up", what: "the server")
     await waitUntilAnswering("http://127.0.0.1:\(driverPort)/json/version", what: "Chrome")
-    guard let (list, _) = try? await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(driverPort)/json/list")!),
+    guard
+        let (list, _) = try? await URLSession.shared.data(
+            from: URL(string: "http://127.0.0.1:\(driverPort)/json/list")!),
         let targets = try? JSONSerialization.jsonObject(with: list) as? [[String: Any]],
         let address = targets.first(where: { $0["type"] as? String == "page" })?["webSocketDebuggerUrl"] as? String,
         let page = URL(string: address)
@@ -537,10 +544,13 @@ for size in widths {
                     """) as? [String: Any] ?? [:]
             let label = "\(browser) \(size.name) \(theme) \(page.path)"
             expect(facts["heading"] as? String == page.heading, "\(label): heading is \(facts["heading"] ?? "none")")
-            expect(facts["current"] as? String == page.section, "\(label): current section is \(facts["current"] ?? "none")")
+            expect(
+                facts["current"] as? String == page.section,
+                "\(label): current section is \(facts["current"] ?? "none")")
             expect((facts["currentCount"] as? Int ?? 0) == (page.section == nil ? 0 : 1), "\(label): current markers")
             expect(facts["theme"] as? String == theme, "\(label): theme is \(facts["theme"] ?? "automatic")")
-            expect((facts["overflow"] as? Int ?? 1) <= 0, "\(label): scrolls sideways by \(facts["overflow"] ?? "?") px")
+            expect(
+                (facts["overflow"] as? Int ?? 1) <= 0, "\(label): scrolls sideways by \(facts["overflow"] ?? "?") px")
             expect(facts["noticeHidden"] as? Bool == true, "\(label): the unsupported-browser notice is showing")
             expect((facts["footer"] as? String ?? "").contains("not affiliated with any church"), "\(label): footer")
             expect(facts["firstFocusable"] as? String == "Skip to content", "\(label): the skip link is not first")
@@ -585,16 +595,21 @@ for page in pages {
             };
             """) as? [String: Any] ?? [:]
     let label = "\(browser) \(page.path)"
-    expect((structure["landmarks"] as? [Bool] ?? []) == [true, true, true, true], "\(label): landmarks \(structure["landmarks"] ?? "?")")
+    expect(
+        (structure["landmarks"] as? [Bool] ?? []) == [true, true, true, true],
+        "\(label): landmarks \(structure["landmarks"] ?? "?")")
     expect(structure["ones"] as? Int == 1, "\(label): \(structure["ones"] ?? "?") first-level headings")
     expect(structure["skipped"] as? Int == 0, "\(label): a heading level is skipped")
     expect(structure["lang"] as? String == "en", "\(label): the page's language is \(structure["lang"] ?? "unset")")
     if let nodes = await driver.accessibilityTree() {
-        let named: Set = ["link", "button", "textbox", "checkbox", "radio", "combobox", "spinbutton", "searchbox", "image", "img"]
+        let named: Set = [
+            "link", "button", "textbox", "checkbox", "radio", "combobox", "spinbutton", "searchbox", "image", "img",
+        ]
         var unnamed: [String] = []
         for node in nodes where node["ignored"] as? Bool != true {
             let role = (node["role"] as? [String: Any])?["value"] as? String ?? ""
-            let name = ((node["name"] as? [String: Any])?["value"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            let name = ((node["name"] as? [String: Any])?["value"] as? String ?? "").trimmingCharacters(
+                in: .whitespaces)
             if named.contains(role) && name.isEmpty { unnamed.append(role) }
         }
         expect(nodes.count > 10, "\(label): Chrome gave no accessibility tree")
@@ -606,7 +621,9 @@ for page in pages {
 // high-contrast colors replace the standard ones in light and dark. (Nothing
 // on the site moves; app.css stops any transition under reduced motion.)
 if await driver.emulateMoreContrast(true) {
-    for (theme, muted, line) in [("light", "rgb(67, 73, 87)", "rgb(138, 144, 156)"), ("dark", "rgb(195, 201, 211)", "rgb(104, 114, 130)")] {
+    for (theme, muted, line) in [
+        ("light", "rgb(67, 73, 87)", "rgb(138, 144, 156)"), ("dark", "rgb(195, 201, 211)", "rgb(104, 114, 130)"),
+    ] {
         await driver.go("/plans")
         await driver.run("document.documentElement.dataset.theme = '\(theme)'")
         let seen =
@@ -616,8 +633,12 @@ if await driver.emulateMoreContrast(true) {
                 const card = document.querySelector('.card');
                 return [muted ? getComputedStyle(muted).color : '', card ? getComputedStyle(card).borderTopColor : ''];
                 """) as? [String] ?? []
-        expect(seen.count == 2 && seen[0] == muted, "\(browser) more contrast, \(theme): muted text is \(seen.first ?? "?")")
-        expect(seen.count == 2 && seen[1] == line, "\(browser) more contrast, \(theme): a card's line is \(seen.dropFirst().first ?? "?")")
+        expect(
+            seen.count == 2 && seen[0] == muted,
+            "\(browser) more contrast, \(theme): muted text is \(seen.first ?? "?")")
+        expect(
+            seen.count == 2 && seen[1] == line,
+            "\(browser) more contrast, \(theme): a card's line is \(seen.dropFirst().first ?? "?")")
     }
     _ = await driver.emulateMoreContrast(false)
 }
@@ -670,7 +691,9 @@ if await driver.emulateForcedColors(true) {
                 """) as? [String: Any] ?? [:]
         let label = "\(browser) forced colors \(page.path)"
         expect(forced["active"] as? Bool == true, "\(label): not in forced colors")
-        expect((forced["edgeless"] as? [String] ?? ["?"]).isEmpty, "\(label): buttons without an edge: \(forced["edgeless"] ?? "?")")
+        expect(
+            (forced["edgeless"] as? [String] ?? ["?"]).isEmpty,
+            "\(label): buttons without an edge: \(forced["edgeless"] ?? "?")")
         if page.section != nil {
             expect(forced["underlined"] as? Bool == true, "\(label): the current section is not underlined")
         }
@@ -760,11 +783,13 @@ await driver.click("#appearance-dark")
 await driver.click("#reference-size-largest")
 expect(await driver.run("return document.documentElement.dataset.theme") as? String == "dark", "Dark did not apply")
 await driver.go("/today")
-let kept = await driver.run(
-    "return [document.documentElement.dataset.theme, document.documentElement.dataset.referenceSize]") as? [String]
+let kept =
+    await driver.run(
+        "return [document.documentElement.dataset.theme, document.documentElement.dataset.referenceSize]") as? [String]
 expect(kept == ["dark", "largest"], "Settings were not kept: \(kept ?? [])")
 await driver.go("/settings")
-expect(await driver.run("return document.getElementById('appearance-dark').checked") as? Bool == true, "Dark not restored")
+expect(
+    await driver.run("return document.getElementById('appearance-dark').checked") as? Bool == true, "Dark not restored")
 await driver.run("localStorage.clear()")
 
 // Paper (P13.1, P13.5): the week's checklist printed on Letter, in ordinary
@@ -779,7 +804,9 @@ let days = [
     ("Friday 8 January", "Matthew 10–11"),
 ]
 var pageCounts: [String: Int] = [:]
-let papers = browser == "safari" ? [] : [("ordinary", "", 27.94), ("large", "&size=large", 27.94), ("short", "&size=large", 9.0)]
+let papers =
+    browser == "safari"
+    ? [] : [("ordinary", "", 27.94), ("large", "&size=large", 27.94), ("short", "&size=large", 9.0)]
 for (name, query, height) in papers {
     await driver.go(week + query)
     let document = await driver.printed(width: 21.59, height: height)
@@ -789,8 +816,12 @@ for (name, query, height) in papers {
     }
     let all = texts.joined(separator: "\n")
     pageCounts[name] = document.pageCount
-    expect(!all.contains("Skip to content") && !all.contains("Show this week"), "print \(name): the site's own parts are on paper")
-    expect(all.contains("Tick each reading as you read it.") && all.contains("Source."), "print \(name): the note or source is missing")
+    expect(
+        !all.contains("Skip to content") && !all.contains("Show this week"),
+        "print \(name): the site's own parts are on paper")
+    expect(
+        all.contains("Tick each reading as you read it.") && all.contains("Source."),
+        "print \(name): the note or source is missing")
     // Each day's row, its date and then its reading, whole on one page. A
     // PDF's text runs the two together, so spaces are left out.
     let compact = texts.map { $0.filter { !$0.isWhitespace } }
@@ -811,7 +842,8 @@ if !papers.isEmpty {
 // phone, so it is taken away here to test the fallback.
 await driver.go("/plans/gospels-at-your-pace")
 await driver.run(
-    "delete Navigator.prototype.share; delete Navigator.prototype.canShare; document.querySelector('a[href$=\"/start\"]').focus()")
+    "delete Navigator.prototype.share; delete Navigator.prototype.canShare; document.querySelector('a[href$=\"/start\"]').focus()"
+)
 await driver.press(.tab)
 expect(
     await driver.run("return document.activeElement.dataset.share ?? ''") as? String == "/plans/gospels-at-your-pace",
@@ -819,8 +851,9 @@ expect(
 await driver.press(.enter)
 await driver.waitUntil(
     "return document.querySelector('button[data-share]').textContent.trim() !== 'Share this plan'", "Share")
-let shared = await driver.run(
-    "return [document.querySelector('button[data-share]').textContent.trim(), document.activeElement.value ?? '']")
+let shared =
+    await driver.run(
+        "return [document.querySelector('button[data-share]').textContent.trim(), document.activeElement.value ?? '']")
     as? [String] ?? []
 expect(
     shared.first == "Link copied"
@@ -864,7 +897,8 @@ let markRead = "#today button[data-mark=completed]:not([data-earlier-for])"
 await driver.waitUntil("return document.querySelector('\(markRead)') !== null", "Today's card")
 await driver.run("document.querySelector('\(markRead)').focus()")
 await driver.press(.enter)
-await driver.waitUntil("return document.activeElement.matches('#today button[data-undo]')", "focus on Undo after Mark read")
+await driver.waitUntil(
+    "return document.activeElement.matches('#today button[data-undo]')", "focus on Undo after Mark read")
 expect(
     await driver.run(
         "return document.getElementById(document.activeElement.getAttribute('aria-describedby'))?.textContent ?? ''")
@@ -892,7 +926,8 @@ await driver.waitUntil(
     "return document.activeElement.matches(\"#progress button[data-undo][data-appointed='2027-01-04']\")",
     "focus on the row's Undo in History")
 await driver.press(.enter)
-await driver.waitUntil("return document.activeElement.matches(\"\(rowMark)\")", "focus on the row's Mark read after Undo")
+await driver.waitUntil(
+    "return document.activeElement.matches(\"\(rowMark)\")", "focus on the row's Mark read after Undo")
 await driver.run("localStorage.clear(); indexedDB.deleteDatabase('day-by-word')")
 
 // MARK: - Every web flow (P15.6)
@@ -972,7 +1007,8 @@ for size in [widths[0], widths[widths.count - 1]] {
     // Three weeks later, the welcome back: one of its choices, confirmed.
     let later = "today=2027-01-25"
     await driver.go("/today?\(later)")
-    await driver.waitUntil("return document.querySelector('#today button[data-return]') !== null", "\(at): the welcome back")
+    await driver.waitUntil(
+        "return document.querySelector('#today button[data-return]') !== null", "\(at): the welcome back")
     await driver.click("#today button[data-return]")
     await driver.waitUntil(
         "return document.querySelector('#today button[data-return]') === null"
@@ -981,7 +1017,8 @@ for size in [widths[0], widths[widths.count - 1]] {
 
     // History: pause, resume, stop following (confirmed), follow again.
     await driver.go("/progress?\(later)")
-    await driver.waitUntil("return document.querySelector('#progress details[data-history]') !== null", "\(at): History")
+    await driver.waitUntil(
+        "return document.querySelector('#progress details[data-history]') !== null", "\(at): History")
     await driver.run("document.querySelector('#progress details[data-history]').open = true")
     for (press, then) in [
         ("button[data-action=pause]", "button[data-action=resume]"),
@@ -990,8 +1027,40 @@ for size in [widths[0], widths[widths.count - 1]] {
         ("details[data-history] button[data-undo]:not([data-assignment])", "button[data-action=pause]"),
     ] {
         await driver.click("#progress \(press)")
-        await driver.waitUntil("return document.querySelector('#progress \(then)') !== null", "\(at): \(press) in History")
+        await driver.waitUntil(
+            "return document.querySelector('#progress \(then)') !== null", "\(at): \(press) in History")
     }
+
+    // Change schedule (P29.15c): Saturday added and previewed. On this
+    // finish-date plan, weeks behind, that needs more readings a day than its
+    // limit, so the page offers the later finish that fits and holds Apply
+    // back until it is taken; then the change is applied and listed first
+    // among the plan's changes.
+    await driver.run(
+        "document.querySelector('#progress details[data-history]').open = true;"
+            + " document.querySelector('#progress details[data-change-schedule]').open = true")
+    await driver.click("#progress form[data-change] input[name=day][value='6']")
+    await driver.waitUntil(
+        "const preview = document.querySelector('#progress [data-change-preview]').textContent;"
+            + " return preview.includes('With this change')"
+            + " || !document.querySelector('#progress [data-use-later]').hidden",
+        "\(at): the schedule change's preview")
+    if await driver.run("return !document.querySelector('#progress [data-use-later]').hidden") as? Bool == true {
+        expect(
+            await driver.run("return document.querySelector('#progress [data-change-apply]').disabled") as? Bool
+                == true,
+            "\(at): Apply was allowed for a change beyond the limit")
+        await driver.click("#progress [data-use-later]")
+    }
+    await driver.waitUntil(
+        "return document.querySelector('#progress [data-change-preview]').textContent.includes('With this change')"
+            + " && !document.querySelector('#progress [data-change-apply]').disabled",
+        "\(at): the schedule change ready to apply")
+    await driver.click("#progress [data-change-apply]")
+    await driver.waitUntil(
+        "const first = document.querySelector('#progress details[data-history] [data-changes] li');"
+            + " return first !== null && first.textContent.trim().startsWith('Changed the reading days')",
+        "\(at): the schedule changed")
 
     if browser != "safari" {
         // The next four weeks as a calendar file.
@@ -1010,6 +1079,42 @@ for size in [widths[0], widths[widths.count - 1]] {
         expect(
             record?["format"] as? String == "day-by-word-journal" && ((record?["events"] as? [Any])?.count ?? 0) >= 4,
             "\(at): the exported record is \(record.map { "\($0.keys.sorted())" } ?? "missing")")
+
+        // Import (P29.14c): the record deleted, then imported again from the
+        // exported file (given to the file field as a reader's choice would
+        // be), previewed and confirmed; Today shows the plan again, and the
+        // same file a second time adds nothing.
+        let exported = String(decoding: await downloaded("Day by Word reading record.json") ?? Data(), as: UTF8.self)
+        await driver.click("#your-data-section button[data-delete-everything]")
+        await driver.waitUntil(
+            "return !document.querySelector('[data-data-status]').hidden", "\(at): deletion before import")
+        let choose = """
+            const input = document.querySelector('#your-data-section [data-import-file]');
+            const files = new DataTransfer();
+            files.items.add(new File([\(literal(exported))], 'record.json', { type: 'application/json' }));
+            input.files = files.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            """
+        await driver.run(choose)
+        await driver.waitUntil(
+            "return !document.querySelector('[data-import-preview]').hidden"
+                + " && document.querySelector('[data-import-facts]').textContent.includes('Gospels at your pace')",
+            "\(at): the import's preview")
+        await driver.click("#your-data-section [data-import-confirm]")
+        await driver.waitUntil(
+            "return document.querySelector('[data-data-status]').textContent.includes('Your record was imported.')",
+            "\(at): the record imported")
+        await driver.go("/today?\(later)")
+        await driver.waitUntil(
+            "return document.querySelector('#today article') !== null", "\(at): Today after the import")
+        await driver.go("/settings")
+        await driver.run(choose)
+        await driver.waitUntil(
+            "return !document.querySelector('[data-import-preview]').hidden"
+                + " && document.querySelector('[data-import-confirm]').hidden"
+                + " && document.querySelector('[data-import-facts]').textContent.includes('already in this browser')",
+            "\(at): the same record again adds nothing")
+        await driver.click("#your-data-section [data-import-cancel]")
     }
 
     // Delete everything (confirmed): Today is empty again.
@@ -1086,8 +1191,8 @@ if browser != "safari" {
     let waiting = "Marked. It will be sent when you're back online."
     let saysWaiting =
         "document.querySelector('#today [data-mark-waiting]')?.textContent.trim() === \(literal(waiting))"
-            + " && [...document.querySelectorAll('#today .actions button[data-mark]')].every((b) => b.disabled)"
-            + " && !document.querySelector('#today button[data-copy]').disabled"
+        + " && [...document.querySelectorAll('#today .actions button[data-mark]')].every((b) => b.disabled)"
+        + " && !document.querySelector('#today button[data-copy]').disabled"
     await driver.waitUntil("return \(saysWaiting)", "\(at): the card says its mark is waiting")
     await driver.click("#today button[data-copy]")
     await driver.waitUntil(

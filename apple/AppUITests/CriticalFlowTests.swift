@@ -196,4 +196,101 @@ final class CriticalFlowTests: XCTestCase {
         app.navigationBars["Week"].buttons["Share as PDF"].tap()
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10), app.debugDescription)
     }
+
+    /// Import (P29.14b): export, Delete everything, import, and Today is as
+    /// it was; importing the same file again adds nothing. In a Debug build
+    /// `-recordFile` stands in for the system's picker, which runs outside
+    /// the app; the picker itself is checked by hand.
+    @MainActor
+    func testExportDeleteAndImportAgain() throws {
+        let path = NSTemporaryDirectory() + "dbw-record-\(UUID().uuidString).json"
+        let app = XCUIApplication()
+        app.launchArguments = ["-today", "2027-03-01", "-freshJournal", "YES", "-recordFile", path]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 10))
+        try startGospels(app)
+        app.buttons["Mark read"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 10))
+
+        app.navigationBars["Today"].buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        let export = app.buttons["Export my reading record"]
+        reveal(export, in: app)
+        export.tap()
+        let sheet = app.otherElements["ActivityListView"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10), app.debugDescription)
+        // Close the share sheet without sharing.
+        let close = sheet.buttons["Close"]
+        if close.exists {
+            close.tap()
+        } else {
+            app.navigationBars["Settings"].coordinate(withNormalizedOffset: .zero).tap()
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: path))
+
+        let delete = app.buttons["Delete everything on this device"]
+        reveal(delete, in: app)
+        delete.tap()
+        let confirmDelete = app.buttons["Delete everything"]
+        XCTAssertTrue(confirmDelete.waitForExistence(timeout: 5))
+        confirmDelete.tap()
+
+        let importButton = app.buttons["Import a reading record"]
+        reveal(importButton, in: app)
+        importButton.tap()
+        let preview = app.navigationBars["Import this record?"]
+        let confirmImport = preview.buttons["Import"]
+        XCTAssertTrue(confirmImport.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Gospels at your pace")).firstMatch
+                .exists, app.debugDescription)
+        confirmImport.tap()
+        XCTAssertTrue(app.staticTexts["Your record was imported."].waitForExistence(timeout: 10))
+
+        importButton.tap()
+        let ok = preview.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(preview.buttons["Import"].exists)
+        XCTAssertTrue(app.staticTexts["Everything in this file is already on this device."].exists)
+        ok.tap()
+
+        app.navigationBars["Settings"].buttons["Done"].tap()
+        // Today is as it was: the first reading marked, with its Undo.
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 10), app.debugDescription)
+        try? FileManager.default.removeItem(atPath: path)
+    }
+
+    /// Change schedule (P29.15b): from a plan's History, Saturday added to
+    /// the reading days, previewed, applied, and listed among its changes.
+    @MainActor
+    func testChangingTheSchedule() throws {
+        let app = launch(today: "2027-03-01")
+        try startGospels(app)
+        app.tabBars.buttons["Progress"].tap()
+        let history = app.buttons["History"].firstMatch
+        reveal(history, in: app)
+        history.tap()
+        XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 10))
+        let change = app.buttons["Change schedule…"]
+        reveal(change, in: app)
+        change.tap()
+        XCTAssertTrue(app.navigationBars["Change schedule"].waitForExistence(timeout: 10))
+        let apply = app.navigationBars["Change schedule"].buttons["Apply"]
+        XCTAssertFalse(apply.isEnabled)
+
+        let saturday = app.switches["Saturday"]
+        reveal(saturday, in: app)
+        saturday.switches.firstMatch.tap()
+        let withChange = app.staticTexts["With this change"]
+        reveal(withChange, in: app)
+        XCTAssertTrue(withChange.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(apply.isEnabled)
+        apply.tap()
+
+        XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 10))
+        let changed = NSPredicate(format: "label BEGINSWITH %@", "Changed the reading days from")
+        let line = app.staticTexts.matching(changed).firstMatch
+        reveal(line, in: app)
+        XCTAssertTrue(line.waitForExistence(timeout: 10), app.debugDescription)
+    }
 }

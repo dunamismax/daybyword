@@ -7,7 +7,7 @@
   // (P11.1, P11.4), and each plan's readings by state, never a score, grouped
   // with its history (P11.5).
   import type { ProgressPage } from "#lib/server/reading.ts";
-  import { text } from "#lib/strings.ts";
+  import { text, type StringKey } from "#lib/strings.ts";
 
   let { progress }: { progress: ProgressPage } = $props();
 
@@ -18,6 +18,16 @@
     { key: "paused", heading: "progress.group-paused" },
     { key: "finished", heading: "progress.group-finished" },
     { key: "stopped", heading: "progress.group-stopped" },
+  ] as const;
+
+  const weekdays = [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
   ] as const;
 </script>
 
@@ -182,6 +192,127 @@
           </div>
           {#if plan.actions.pause}
             <p class="mb-0 text-caption text-text-muted">{text("history.pause-note")}</p>
+          {/if}
+          {#if plan.scheduling}
+            {@const scheduling = plan.scheduling}
+            <details class="mt-s" data-change-schedule>
+              <summary class="button button-secondary">{text("history.change")}</summary>
+              <form
+                class="mt-s flex flex-col gap-s"
+                data-change={plan.enrollment}
+                data-behavior={scheduling.behavior}
+                data-change-problem-text={text("history.change-problem")}
+              >
+                <p class="m-0 text-caption text-text-muted">{text("history.change-note")}</p>
+                {#if scheduling.start}
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-semibold">{text("start.on")}</span>
+                    <input
+                      class="min-h-11"
+                      type="date"
+                      name="start"
+                      value={scheduling.start}
+                      min={plan.today}
+                      data-was={scheduling.start}
+                    />
+                  </label>
+                {/if}
+                {#if !scheduling.calendar && scheduling.behaviors.length > 1}
+                  <fieldset class="m-0 min-w-0 border-0 p-0">
+                    <legend class="mb-xs font-semibold">{text("start.schedule")}</legend>
+                    {#each scheduling.behaviors as behavior (behavior)}
+                      <label class="flex min-h-11 items-start gap-xs py-xxs">
+                        <input
+                          class="mt-xxs accent-accent"
+                          type="radio"
+                          name="behavior"
+                          value={behavior}
+                          checked={behavior === scheduling.behavior}
+                          data-was={behavior === scheduling.behavior ? "" : undefined}
+                        />
+                        <span>
+                          <span class="font-semibold">
+                            {text(`plan.behavior-${behavior}` as StringKey)}
+                          </span><br /><span class="text-caption text-text-muted">
+                            {text(`plan.behavior-${behavior}-about` as StringKey)}
+                          </span>
+                        </span>
+                      </label>
+                    {/each}
+                  </fieldset>
+                {/if}
+                <div
+                  class="flex flex-col gap-s"
+                  data-finish-date
+                  hidden={scheduling.behavior !== "finish-date"}
+                >
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-semibold">{text("start.finish")}</span>
+                    <input
+                      class="min-h-11"
+                      type="date"
+                      name="finish"
+                      value={scheduling.finish}
+                      min={plan.today}
+                      data-was={scheduling.behavior === "finish-date"
+                        ? scheduling.finish
+                        : undefined}
+                    />
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-semibold">{text("start.limit")}</span>
+                    <input
+                      class="min-h-11 w-24"
+                      type="number"
+                      name="limit"
+                      min="1"
+                      max="10"
+                      value={scheduling.limit}
+                      data-was={scheduling.behavior === "finish-date"
+                        ? String(scheduling.limit)
+                        : undefined}
+                    />
+                  </label>
+                </div>
+                <fieldset
+                  class="m-0 min-w-0 border-0 p-0"
+                  data-was={scheduling.readingDays.join(",")}
+                >
+                  <legend class="mb-xs font-semibold">{text("start.days")}</legend>
+                  <div class="flex flex-wrap gap-xs">
+                    {#each weekdays as weekday, index (weekday)}
+                      <label
+                        class="inline-flex min-h-11 cursor-pointer items-center gap-xs rounded-control bg-surface-soft px-m has-checked:bg-accent-tint has-checked:font-semibold"
+                      >
+                        <input
+                          class="m-0 accent-accent"
+                          type="checkbox"
+                          name="day"
+                          value={index + 1}
+                          checked={scheduling.readingDays.includes(index + 1)}
+                        />
+                        {text(`weekday.${weekday}`)}
+                      </label>
+                    {/each}
+                  </div>
+                  <p class="mb-0 text-caption text-text-muted">
+                    {text(scheduling.calendar ? "start.days-calendar" : "start.days-rest")}
+                  </p>
+                </fieldset>
+                <p class="m-0" data-change-preview data-nothing={text("history.change-nothing")}>
+                  {text("history.change-nothing")}
+                </p>
+                <button type="button" class="button button-secondary" data-use-later hidden>
+                  {text("start.use-later")}
+                </button>
+                <p class="m-0 text-danger" role="alert" data-change-problem hidden></p>
+                <div class="actions flex flex-wrap gap-xs">
+                  <button type="submit" class="button button-primary" data-change-apply disabled>
+                    {text("history.change-apply")}
+                  </button>
+                </div>
+              </form>
+            </details>
           {/if}
           {#if plan.actions.calendar}
             <button

@@ -328,6 +328,15 @@ const english = {
   "history.ended": "Stopped following the plan on {date}.",
   "history.this-plan": "This plan",
   "history.pause": "Pause this plan",
+  "history.change": "Change schedule",
+  "history.change-note":
+    "A change applies from today. Your readings and marks so far stay as they are.",
+  "history.change-apply": "Apply the change",
+  "history.change-nothing": "Nothing is changed yet.",
+  "history.change-preview": "Now: {now}. With this change: {after}.",
+  "history.change-finish-by": "finish by {date}",
+  "history.change-finish-about": "finish about {date}",
+  "history.change-problem": "That wasn't saved. Check the change and try again.",
   "history.resume": "Resume this plan",
   "history.end": "Stop following this plan",
   "history.end-confirm":
@@ -387,6 +396,30 @@ const english = {
   "settings.data-note":
     "Your plans and reading record are kept only in this browser. To work out today's reading, this browser sends them to daybyword.com, which keeps none of it and records nothing about them.",
   "settings.export": "Export my reading record",
+  "settings.import": "Import a reading record",
+  "settings.import-note":
+    "A record exported from the app or another browser. It's checked before anything is added, and nothing here is changed or removed.",
+  "settings.import-title": "Import this record?",
+  "settings.import-plans": "Plans to add: {plans}",
+  "settings.import-marks": "Marks to add: {count}",
+  "settings.import-held": "Already in this browser: {count}",
+  "settings.import-unknown":
+    "Plans this version can't show: {count}. They're kept in your record and go with your next export.",
+  "settings.import-keeps": "Nothing in this browser is changed or removed.",
+  "settings.import-nothing-new": "Everything in this file is already in this browser.",
+  "settings.import-confirm": "Import",
+  "settings.import-cancel": "Cancel",
+  "settings.imported": "Your record was imported.",
+  "settings.import-too-large":
+    "This file is too large to be a reading record, so nothing was imported.",
+  "settings.import-not-a-record":
+    "This file isn't a Day by Word reading record, so nothing was imported.",
+  "settings.import-newer":
+    "This record comes from a newer version of Day by Word. Reload this page, then import it again.",
+  "settings.import-unreadable": "Part of this file can't be read, so nothing was imported.",
+  "settings.import-conflict":
+    "This record disagrees with the one in this browser, so nothing was imported.",
+  "settings.import-offline": "The file could not be checked just now, so nothing was imported.",
   "settings.delete": "Delete everything in this browser",
   "settings.delete-confirm":
     "Delete your plans and reading record from this browser? This can't be undone.",
@@ -456,7 +489,7 @@ const english = {
   "privacy.title": "Privacy policy",
   "privacy.description":
     "Day by Word keeps your reading record on your phone or in your browser, not on its server. No accounts, analytics, advertising, or tracking.",
-  "privacy.effective": "Effective 30 November 2026.",
+  "privacy.effective": "Effective 2 December 2026.",
   "privacy.short": "The short version",
   "privacy.short-text":
     "Day by Word keeps your reading record on your phone or in your browser, not on our server. There are no accounts, analytics, advertising, or tracking, and nothing about you is sold or shared.",
@@ -479,7 +512,7 @@ const english = {
     "Your browser asks daybyword.com for pages and the site's own files, as with any website. Nothing on a page is loaded from another site.",
   "privacy.compute": "Working out Today and Progress.",
   "privacy.compute-text":
-    "To show Today and Progress, and to record a new mark, your browser sends your reading record (the plans you started and what you marked, with their dates), with the settings that shape the page (book names, the way you read, your translation, and whether to show reading days in a row), to daybyword.com. The server works out the answer in memory and keeps nothing: none of it is written to a database, a file, or a log.",
+    "To show Today and Progress, to record a mark or a schedule change, and to check a record you import, your browser sends your reading record (the plans you started and what you marked, with their dates), with the settings that shape the page (book names, the way you read, your translation, and whether to show reading days in a row), to daybyword.com. The server works out the answer in memory and keeps nothing: none of it is written to a database, a file, or a log.",
   "privacy.limit": "A limit on requests.",
   "privacy.limit-text":
     "So that no one can flood the site, the server counts how many times one internet address sends it something within a minute. The count is held in memory only, for that minute, against a one-way code made from the address rather than the address itself, and is never written to a log, a file, or the database.",

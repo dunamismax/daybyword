@@ -196,7 +196,14 @@ maturity, or understanding, and nothing on it may suggest that it does.
   chosen date for a calendar day or a reading part read or skipped, Undo for
   a reading's last mark, every change newest first ("Took back: …"), and
   the plan's own Pause, Resume, Stop following (confirmed; its record is
-  kept) and Follow again. Nothing is deleted (P11.5).
+  kept) and Follow again. Nothing is deleted (P11.5). **Change schedule**
+  (P29.15) changes the reading days, the schedule where the plan permits
+  both *at my pace* and *toward a finish date*, a finish date and its limit
+  (with the load shown, and a later date offered beyond the limit, as when
+  starting), and the start date while the plan has not begun, from today.
+  It shows where the plan is heading now and with the change before it is
+  applied, and the change is one more line in the plan's history. A
+  calendar plan changes only its reading days, which decide its reminders.
 - **Quiet celebrations**, in words and never confetti: returning after a
   gap, finishing a book, finishing a plan, and keeping a rhythm the reader
   chose. Never a comparison with anyone else. They appear on Today on the
@@ -216,7 +223,9 @@ book-name convention (D29); appearance (Automatic, Light, Dark) and
 reference text size; reading days in a row on Progress (the streak, D17: off
 unless the reader turns it on, and then a small line under the week strip,
 "3 reading days in a row", shown only while there is one); backup and sync (optional, after 1.0, D8, D10, D39); export of all
-personal data and deletion of all data; sources and permissions; and about,
+personal data, import of an exported record (P29.14: what it would add is
+shown before anything is written, and nothing held is changed or removed),
+and deletion of all data; sources and permissions; and about,
 with the independence statement and the running version.
 
 ## Physical Bible mode

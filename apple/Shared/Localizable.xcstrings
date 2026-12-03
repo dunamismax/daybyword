@@ -169,6 +169,9 @@
     "15 minutes or more" : {
 
     },
+    "A change applies from today. Your readings and marks so far stay as they are." : {
+
+    },
     "A few days a week" : {
 
     },
@@ -283,6 +286,9 @@
     "All day" : {
 
     },
+    "Already on this device: %lld" : {
+
+    },
     "Another app, with Copy reference" : {
 
     },
@@ -293,6 +299,9 @@
 
     },
     "Appearance" : {
+
+    },
+    "Apply" : {
 
     },
     "At" : {
@@ -328,6 +337,9 @@
     "Automatic follows your device." : {
 
     },
+    "Before you apply it" : {
+
+    },
     "Book names" : {
 
     },
@@ -344,6 +356,12 @@
 
     },
     "Catholic" : {
+
+    },
+    "Change schedule" : {
+
+    },
+    "Change schedule…" : {
 
     },
     "Changed %@ from %@." : {
@@ -472,16 +490,25 @@
     "Every verse of the %@ of the %@ canon: %@ verses." : {
 
     },
+    "Everything in this file is already on this device." : {
+
+    },
     "Export my reading record" : {
 
     },
     "Find your plan. Read your Bible. Keep your place." : {
 
     },
+    "Finish about %@" : {
+
+    },
     "Finish at the plan's pace" : {
 
     },
     "Finish by" : {
+
+    },
+    "Finish by %@" : {
 
     },
     "Finish date" : {
@@ -545,6 +572,15 @@
 
     },
     "If you miss days, you'll be offered a choice, and you'll see it before anything changes." : {
+
+    },
+    "Import" : {
+
+    },
+    "Import a reading record" : {
+
+    },
+    "Import this record?" : {
 
     },
     "It describes what you've read, and nothing more." : {
@@ -667,6 +703,9 @@
     "Marks the reading the widget shows as read today." : {
 
     },
+    "Marks to add: %lld" : {
+
+    },
     "Marks today's reading in one of your plans as read, after saying which reading it is." : {
 
     },
@@ -712,13 +751,22 @@
     "Not yet read" : {
 
     },
+    "Nothing is changed yet." : {
+
+    },
     "Nothing is rescheduled." : {
 
     },
     "Nothing more is scheduled today." : {
 
     },
+    "Nothing on this device is changed or removed." : {
+
+    },
     "Nothing was deleted: %@" : {
+
+    },
+    "Nothing was imported: %@" : {
 
     },
     "Notifications are turned off for Day by Word in the Settings app, so no reminders arrive. Everything else works without them." : {
@@ -727,7 +775,13 @@
     "Notifications are turned off for Day by Word in the Settings app. The plan works without them." : {
 
     },
+    "Now" : {
+
+    },
     "Off" : {
+
+    },
+    "OK" : {
 
     },
     "Open" : {
@@ -763,6 +817,9 @@
     "Other days are rest days." : {
 
     },
+    "Part of this file can't be read, so nothing was imported." : {
+
+    },
     "Part read" : {
 
     },
@@ -788,6 +845,12 @@
 
     },
     "Plans" : {
+
+    },
+    "Plans this version can't show: %lld. They're kept in your record and go with your next export." : {
+
+    },
+    "Plans to add: %@" : {
 
     },
     "Plans to consider" : {
@@ -931,6 +994,9 @@
     "Show reading days in a row on Progress" : {
 
     },
+    "Shows the change before anything is recorded." : {
+
+    },
     "Shows today's reading in your plans, with Mark read." : {
 
     },
@@ -1033,6 +1099,9 @@
     "The calendar keeps these dates. If your plan moves, add the weeks again." : {
 
     },
+    "The file could not be opened, so nothing was imported." : {
+
+    },
     "the finish date" : {
 
     },
@@ -1096,6 +1165,12 @@
     "This describes what you've marked, and nothing more." : {
 
     },
+    "This file is too large to be a reading record, so nothing was imported." : {
+
+    },
+    "This file isn't a Day by Word reading record, so nothing was imported." : {
+
+    },
     "This plan" : {
 
     },
@@ -1112,6 +1187,12 @@
 
     },
     "This plan starts on %@." : {
+
+    },
+    "This record comes from a newer version of Day by Word. Update the app, then import it again." : {
+
+    },
+    "This record disagrees with the one on this device, so nothing was imported." : {
 
     },
     "This removes your plans and reading record from this device. It can't be undone." : {
@@ -1201,6 +1282,9 @@
     "With a physical Bible, Today says where each reading is in print." : {
 
     },
+    "With this change" : {
+
+    },
     "Work toward a finish date" : {
 
     },
@@ -1261,7 +1345,7 @@
     "Your next reading will be %@." : {
 
     },
-    "Your plans and reading record are kept only on this device. The export is a JSON file of everything you've done." : {
+    "Your plans and reading record are kept only on this device. The export is a JSON file of everything you've done, and importing one brings a record here from the web or another device." : {
 
     },
     "Your plans and reading record are on this device and work without a connection." : {
@@ -1271,6 +1355,9 @@
 
     },
     "Your reading record will appear here." : {
+
+    },
+    "Your record was imported." : {
 
     },
     "YouVersion or Bible.com" : {
