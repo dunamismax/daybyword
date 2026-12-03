@@ -17,10 +17,10 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | **Version 1.0 has shipped** (D44): the app is on the US App Store (1.0.0, build 168) and daybyword.com is open to search engines (8530d91, tagged `v1.0.0`, 2026-12-03). Every phase to 1.0 is finished but Phase 18's P18.6 (the owner's announcement) and P18.8 (more storefronts, as rights reviews complete) |
-| **Next item** | Under AGENTS.md §8, now that 1.0 has shipped: move the next phases from docs/roadmap.md into BUILD.md whole, with their ids, starting with Phase 28's device checks (D44). Then P18.8 as each storefront's rights review completes (D16) |
+| **Phase** | **M4 Version 1.1** (D45, 2026-12-03). Version 1.0 shipped on 2026-12-03: the app is on the US App Store (1.0.0, build 168) and daybyword.com is open to search engines (`v1.0.0`, 8530d91). Phase 18 keeps P18.6 (the owner's announcement) and P18.8 (more storefronts). M4: Phase 31 (device checks) 0 of 5, Phase 30 (the web's engine in the browser) 0 of 6, Phase 26 (operations) 0 of 9 |
+| **Next item** | **P30.1**: decide and record how the web works Today out in the browser (a decision revising E38 and E52), then P30.2. Phase 31's checks come first in order but each waits on the owner's devices; P18.8 as each storefront's rights review completes |
 | **Also open** | [GATE DEMO] is open since P8.14; D38's letters come with the plans after 1.0 |
-| **Waiting on the owner** | **P18.6**: announce Day by Word where you choose. Optional: add daybyword.com to a search engine's own console (Google Search Console, Bing Webmaster Tools) and submit its sitemap there; robots.txt already names it. The device checks (docs/roadmap.md Phase 28) |
+| **Waiting on the owner** | **Phase 31**: P12.2b (Lock Screen widgets), P12.6b (the app on a Mac), P15.1b (Android install), P17.1b (a VoiceOver listening pass), P17.9 (a week of reminders); say what you find. **P18.6**: announce Day by Word where you choose. Optional: add daybyword.com to a search engine's own console and submit its sitemap |
 | **Live** | https://daybyword.com serves 8530d91 (deployed 2026-12-03), open to search engines. The app: https://apps.apple.com/us/app/day-by-word/id6829425132, 1.0.0 (build 168), US only, free. |
 | **Last updated** | 2026-12-03 |
 
@@ -68,10 +68,11 @@ dispute (AGENTS.md §3).
 ## How agents use this file
 
 1. Read AGENTS.md first. Then read **Now**, and this whole file once per
-   session. It holds only the plan to version 1.0 (D39); the research findings are in
+   session. It holds the plan for the next milestone (version 1.0 until it
+   shipped on 2026-12-03, now M4, D45); the research findings are in
    [docs/research/findings.md](docs/research/findings.md), the feature map
    in [docs/research/competitors.md](docs/research/competitors.md), and the
-   work after 1.0 in [docs/roadmap.md](docs/roadmap.md). Read those only
+   later work in [docs/roadmap.md](docs/roadmap.md). Read those only
    when an item points there.
 2. Work the **first open `- [ ]` item in the earliest incomplete phase**,
    skipping items whose gate is still closed and items marked [OWNER] that
@@ -148,7 +149,10 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 17 | Quality hardening | M3 Version 1.0 | 8 | 8 |
 | 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 7 |
 | 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 15 |
-| 19–28, 30 | After 1.0 | roadmap | — | — |
+| 31 | Checks on devices, after launch | M4 Version 1.1 | 5 | 0 |
+| 30 | The web's engine in the browser | M4 Version 1.1 | 6 | 0 |
+| 26 | Operations and annual maintenance | M4 Version 1.1 | 9 | 0 |
+| 6, 14, 19–25, 27, 28 | After 1.1 | roadmap | — | — |
 
 **Now**, at the top of this file, holds the current state and the next item.
 
@@ -367,6 +371,7 @@ Engineering consequences go in `docs/decisions.md`.
 | D42 | The stack | **SvelteKit 3 · Svelte 5 · TypeScript · Tailwind CSS 4 · PostgreSQL 18 + Drizzle ORM · Node (adapter-node) · Caddy** (owner, 2026-11-20). Replaces D41's Astro web choice and its optional React islands and shadcn: pages, form actions and `/api/v1` endpoints are SvelteKit routes, interaction is Svelte 5 components, styling is Tailwind CSS 4 with Morning's tokens, and the server is adapter-node's standalone Node build behind the existing host Caddy. PostgreSQL moves from 17 to 18. Everything else in D41 stands: the native SwiftUI app and its packages, the Swift catalog compiler as the rights gate, one engine specification with Swift and TypeScript runtimes held to the same fixtures (E33), no server SQLite, no AI, offline/no-account privacy, Morning, the app's identity, and the 1.0 scope. Better Auth (Phase 14) runs inside SvelteKit. E36 records the engineering. |
 | D43 | A code review's findings | **Added to this plan as Phase 29** (owner, 2026-11-30): the owner asked that the findings and recommendations of a review of the whole repository be checked against the code and written here for agents to carry out. Placement (agent, 2026-11-30): the fixes come before the beta's readers are invited and the polish before submission; two additions for readers join the path, importing a reading record and changing an active plan's schedule, worked during the beta without holding the submission; working out the web's Today in the browser comes after 1.0 (roadmap Phase 30), since D39 (4) stands for 1.0. One suggestion was checked and left out, with its reason (WAL for the shared journal). |
 | D44 | Releasing 1.0 | **Release now** (owner, 2026-12-02): the owner asked agents to finish the app and release version 1.0. (1) **The beta (P18.3, D36) is waived**: the owner's own testing of TestFlight builds stands in for it. (2) **The device checks move after 1.0** (P12.2b, P12.6b, P15.1b, P17.1b, P17.9, now in docs/roadmap.md Phase 28): each needs the owner's devices or settings and does not hold the release. (3) **Submit and release**: agents upload the 1.0 build, submit it for App Review in the US storefront, and on approval open daybyword.com to search engines, add the App Store link and tag `v1.0.0`; any step needing the owner's sign-in, an agreement or a terms prompt goes to the owner. (4) The privacy policy's words for import and schedule changes were approved the same day. |
+| D45 | The next milestone, after 1.0 | **M4 Version 1.1** (agent, 2026-12-03), under AGENTS.md §8's rule to move the next phases into this file when 1.0 ships: **Phase 31**, the device checks D44 moved after launch (Phase 28's last part, as a phase of its own so the rest of Phase 28 need not come too); **Phase 30**, the web's engine in the browser, which the roadmap's own note put first after 1.0 because it keeps a reader's record in the browser and makes Phase 14's sync simpler; and **Phase 26**, operations, because the service is now live (the runbook, the restore drill, the yearly upgrades and renewals). Then Phase 14, Phase 19, and the historic plans. Not the whole of Phase 28 (about fifty mixed items), which would undo BUILD.md's "keep it short" rule; its items come over with the phases they serve. The owner may reorder. |
 
 ---
 
@@ -418,7 +423,10 @@ README.md has the architecture and layout.
 - **M3 Version 1.0** (Phases 9–18 and 29): choosing a plan, the eight-plan
   launch catalog, progress, widgets, print, the installable web app, legal
   pages, hardening, the review's fixes (Phase 29), the beta, and launch.
-- **After 1.0** ([docs/roadmap.md](docs/roadmap.md)): church calendars and
+- **M4 Version 1.1** (Phases 31, 30 and 26, D45): the device checks after
+  launch, the web's engine in the browser so a reader's record never leaves
+  it, and the operations routine for the live service.
+- **After 1.1** ([docs/roadmap.md](docs/roadmap.md)): church calendars and
   historic plans, accounts and sync, more ways to read, companion plans,
   groups, the plan builder, more traditions and languages, the Watch, Mac,
   and Android, sustainability, and operations.
@@ -529,12 +537,65 @@ Finished; its items and notes are in [BUILD-HISTORY.md](BUILD-HISTORY.md).
 - [x] **P18.9** The after-launch learning loop (D12, D25) in `docs/learning.md`: the support inbox routine, an opt-in survey linked from Settings, the aggregate data Apple provides, and a quarterly note on what readers are saying, folded into this plan as items.
   - *Result (agent, 2026-11-22):* `docs/learning.md`: the sources (support mail, the opt-in questions, what Apple provides, the beta), the weekly inbox routine with anonymizing first, a quarterly note in `docs/learning/` turned into items, and what is never done. The survey is "Share what you think" on `/support#feedback`: four practical questions (which plan and how it was chosen, what makes it hard, what to change, how the reader reads) and a `mailto:` with them filled in, so nothing is sent or kept unless the reader sends it; linked from Settings on the web and Settings › About in the app. A production test checks the questions, the link and Settings' link.
 
-## After 1.0
+## Phase 31: Checks on devices, after launch
 
-Phases 6 and 14, the work D39 moved out of the 1.0 path (Phase 28),
-Phases 19–27, and Phase 30 (the web's engine in the browser, D43) are in
-[docs/roadmap.md](docs/roadmap.md). Sessions read it only when Phase 18 is
-finished or an item points there.
+Moved from docs/roadmap.md on 2026-12-03 (D45). The owner moved these out
+of the 1.0 path on 2026-12-02 (D44): each needs the owner's own devices or
+settings. They keep their ids; work them in the first weeks after launch,
+and turn anything they find into items. Agents prepare what they can and
+go on to Phase 30 while these wait on the owner.
+
+- [ ] **P12.2b** The Lock Screen: the rectangular accessory (the next reading, Mark read), an inline line and a circular symbol that opens Today, and with "Name the reading in reminders and on the Lock Screen" off, the plan and "Reading 12" instead of the passage. Built with P12.2a; not seen yet, since the Simulator's Lock Screen editor did not open. See them on a Lock Screen and tick.
+- [ ] **P12.6b** Run the app on a Mac with Apple silicon as an iPad app: the owner installs a TestFlight or App Store build on the Mac (no device registration needed), or allows registering this Mac (`-allowProvisioningDeviceRegistration`).
+- [ ] **P15.1b** Installation on Android: Chrome's install prompt and the installed app opening on Today, on an Android phone or an emulator image (a download of a few gigabytes, only with the owner's OK).
+- [ ] **P17.1b** A person listening: VoiceOver on an iPhone and an iPad through every screen, VoiceOver with Safari on a Mac, and NVDA on Windows where available (the owner, a reader, or an agent with the owner's leave to drive the Mac's VoiceOver). P17.1a's machine audit passed on every screen.
+- [ ] **P17.9** Reminders, field-tested: a week of real reminders on a device, with a reminder on two plans, quiet hours on and "Reminders a day" at 1, saying which arrived, which did not, and when. The scheduling rules are tested end to end (P17.4, RemindersTests).
+
+## Phase 30: The web's engine in the browser (D43)
+
+*Moved from docs/roadmap.md on 2026-12-03 (D45).*
+
+Added 2026-11-30 from the code review behind BUILD.md's Phase 29. At 1.0
+the browser sends the reader's whole record to daybyword.com for every view
+and action, and the server works out the answer and keeps nothing (D39 (4),
+E52). The domain module is already TypeScript and already passes the shared
+cases in a browser (`make test-domain-browser`). Working Today out in the
+browser means a reader's record never leaves it until they choose to sync,
+as in the app; no wait on the network; the whole web app offline, not only
+a kept week of Today; and no large request bodies or folding on the server.
+An agent's suggestion, for the owner to change: do this first after 1.0,
+before Phase 14, whose sync is simpler with a client that can fold; then
+Phase 19, and the historic plans (P10.8, Phase 6).
+
+- [ ] **P30.1** Decide and record how, in a decision that revises E38 and E52: a Vite entry outside SvelteKit's router that bundles `web/src/lib/domain/` (E38's first option), fingerprinted, under the unchanged strict CSP; how the public catalog reaches the browser (a versioned, cacheable file of the served catalog, the same facts the plan pages publish) and is kept for offline; and how the views are drawn without the server's HTML (the same Svelte components through `mount()`, or another way), with the string table still the only source of words.
+- [ ] **P30.2** Today, marking, undo, the welcome back, and starting a plan, worked out in the browser in place of `reading.js`'s calls to `/api/v1/today`, `/api/v1/events` and `/api/v1/preview`. The engine cases still pass in the browser and on the server (E33).
+- [ ] **P30.3** Progress, History, the calendar file, importing a record and changing a schedule (BUILD.md P29.14, P29.15), the same way.
+- [ ] **P30.4** Offline in full: every flow of the web tour with the server stopped, after one visit online. The queue of marks made offline (P8.11) is retired, since a mark no longer needs the server.
+- [ ] **P30.5** The compute endpoints: decide whether to keep them for a time (pages kept by an older release still call them; Phase 14's sync has its own API) or retire them, lower `BODY_SIZE_LIMIT`, and revisit the POST limit.
+- [ ] **P30.6 [OWNER]** The privacy policy and Settings' wording say the new truth (the record stays in the browser, and nothing of it reaches daybyword.com), approved by the owner before they are published. docs/web.md and docs/browsers.md updated, and the bundle's size stated.
+
+## Phase 26: Operations and annual maintenance
+
+*Moved from docs/roadmap.md on 2026-12-03 (D45). P26.2 and P26.4's lectionary and permission parts apply once such plans exist; until then each is ticked for what exists, with a note.*
+
+- [ ] **P26.1** Write `docs/operations.md`: the incident runbook, a quarterly backup-restore drill, log rotation, and the support inbox routine.
+- [ ] **P26.2** Annual verification: each autumn, compare the coming year's computed lectionaries with published tables, fix discrepancies with tests, and extend the catalog window.
+- [ ] **P26.3** A yearly platform upgrade after each September Xcode release (new SDK, deprecations, the deployment target), and needed Swift, SvelteKit/Svelte/Vite/Tailwind/Node/Drizzle/PostgreSQL updates as they come, with `make check` green.
+- [ ] **P26.4** A yearly rights review: every permission's term, territories, and credit line still current, and every review date renewed.
+- [ ] **P26.5** The errata routine: readers' reports checked against the source, fixed as a new plan version with a changelog (P4.6), and the reader thanked.
+- [ ] **P26.6** Retention: idle web browser profiles expire on schedule with notice (D10), and backups expire as published.
+- [ ] **P26.7 [OWNER]** Renew daybyword.com before **30 October** each year (Cloudflare; auto-renew recommended).
+- [ ] **P26.8 [OWNER]** Renew the Apple Developer Program membership each year on its date.
+- [ ] **P26.9** Watch the TLS certificates and the uptime of `/up` with a check the owner controls (no third-party tracking).
+
+## After version 1.1
+
+Phases 6 and 14, the rest of the work D39 moved out of the 1.0 path
+(Phase 28), and Phases 19–25 and 27 are in [docs/roadmap.md](docs/roadmap.md).
+D45's order after these: Phase 14 (sync, simpler once the browser can
+fold), then Phase 19, then the historic plans (P10.8, Phase 6). Sessions
+read the roadmap only when this file's phases are finished or an item
+points there.
 
 ---
 
@@ -557,5 +618,7 @@ finished or an item points there.
   (Firefox 708, Chrome 1049) passed; the app and Swift code were unchanged
   since the full check of 2026-12-02. The deploy's candidate, live and
   public checks and the owner's other sites passed.
-- **Next:** move the next phases from docs/roadmap.md into BUILD.md
-  (AGENTS.md §8), the device checks first. P18.6 is the owner's.
+- **M4 Version 1.1** (D45): Phases 31, 30 and 26 moved here from
+  docs/roadmap.md, with their ids; the roadmap keeps a pointer for each.
+- **Next:** P30.1 (how the browser works Today out), then P30.2. Phase 31
+  waits on the owner's devices; P18.6 is the owner's.

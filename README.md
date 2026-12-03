@@ -43,8 +43,10 @@ does not speak for any church, ministry, or publisher.
   each worked out from a documented rule and checked by the compiler. The
   reading rules are one specification ([docs/engine.md](docs/engine.md))
   with a Swift and a TypeScript runtime held to the same cases.
-- **Next:** the work after 1.0 ([docs/roadmap.md](docs/roadmap.md)): church
-  calendars and historic plans, optional backup and sync, more ways to read.
+- **Next:** version 1.1 ([BUILD.md](BUILD.md)): the web working out
+  your reading in the browser, so your record never leaves it, and checks
+  on more devices; then church calendars and historic plans, optional
+  backup and sync, and more ways to read ([docs/roadmap.md](docs/roadmap.md)).
 
 ## What it does
 
@@ -80,7 +82,7 @@ does not speak for any church, ministry, or publisher.
   each one in its own terms, and takes no side on questions Christians
   dispute.
 
-## The road to 1.0
+## Milestones
 
 | Milestone | What it delivers |
 |---|---|
@@ -88,7 +90,8 @@ does not speak for any church, ministry, or publisher.
 | M1 Foundation | References, the catalog compiler, the reading engine, and daybyword.com deployed (done) |
 | M2 First light | Three plans, Today, marking, reminders, and the return flow, on TestFlight and the web (done) |
 | M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, importing a record, changing a schedule, and launch (done, December 2026) |
-| After 1.0 | Church calendars and historic plans, optional accounts and sync, more Bible apps, groups, and more ([docs/roadmap.md](docs/roadmap.md)) |
+| M4 Version 1.1 | The web's reading rules in the browser, checks on more devices, and the operations routine (under way) |
+| After 1.1 | Church calendars and historic plans, optional accounts and sync, more Bible apps, groups, and more ([docs/roadmap.md](docs/roadmap.md)) |
 
 ## Technology
 

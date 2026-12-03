@@ -6,8 +6,10 @@ out of the 1.0 path on 2026-11-01 (D39), kept here with its original ids so
 references such as "P6.4" in code, docs, and commits still resolve, and
 Phase 30, added on 2026-11-30 from a code review (D43).
 
-**When to read this file.** Only when BUILD.md's Phase 18 is finished, or
-when an open item, a document, or a failing check points here. Agents do
+**When to read this file.** Only when BUILD.md's open phases are finished,
+or when an open item, a document, or a failing check points here. Version
+1.0 shipped on 2026-12-03; D45 moved Phases 26 and 30 and the device checks
+(now Phase 31) into BUILD.md as the next work. Agents do
 not work items from this file before 1.0 unless the owner asks. When a
 phase here becomes the next work, move it back into BUILD.md whole.
 
@@ -113,16 +115,7 @@ were left for later.
 
 ### Checks on devices, after launch (D44)
 
-The owner moved these out of the 1.0 path on 2026-12-02 (D44): each needs
-the owner's own devices or settings, and the release does not wait on
-them. They keep their ids; work them in the first weeks after launch, and
-turn anything they find into items.
-
-- [ ] **P12.2b** The Lock Screen: the rectangular accessory (the next reading, Mark read), an inline line and a circular symbol that opens Today, and with "Name the reading in reminders and on the Lock Screen" off, the plan and "Reading 12" instead of the passage. Built with P12.2a; not seen yet, since the Simulator's Lock Screen editor did not open. See them on a Lock Screen and tick.
-- [ ] **P12.6b** Run the app on a Mac with Apple silicon as an iPad app: the owner installs a TestFlight or App Store build on the Mac (no device registration needed), or allows registering this Mac (`-allowProvisioningDeviceRegistration`).
-- [ ] **P15.1b** Installation on Android: Chrome's install prompt and the installed app opening on Today, on an Android phone or an emulator image (a download of a few gigabytes, only with the owner's OK).
-- [ ] **P17.1b** A person listening: VoiceOver on an iPhone and an iPad through every screen, VoiceOver with Safari on a Mac, and NVDA on Windows where available (the owner, a reader, or an agent with the owner's leave to drive the Mac's VoiceOver). P17.1a's machine audit passed on every screen.
-- [ ] **P17.9** Reminders, field-tested: a week of real reminders on a device, with a reminder on two plans, quiet hours on and "Reminders a day" at 1, saying which arrived, which did not, and when. The scheduling rules are tested end to end (P17.4, RemindersTests).
+Moved to BUILD.md on 2026-12-03 as Phase 31 (D45), with their ids.
 
 ---
 
@@ -196,15 +189,7 @@ conventions differ between traditions.
 
 ## Phase 26: Operations and annual maintenance
 
-- [ ] **P26.1** Write `docs/operations.md`: the incident runbook, a quarterly backup-restore drill, log rotation, and the support inbox routine.
-- [ ] **P26.2** Annual verification: each autumn, compare the coming year's computed lectionaries with published tables, fix discrepancies with tests, and extend the catalog window.
-- [ ] **P26.3** A yearly platform upgrade after each September Xcode release (new SDK, deprecations, the deployment target), and needed Swift, SvelteKit/Svelte/Vite/Tailwind/Node/Drizzle/PostgreSQL updates as they come, with `make check` green.
-- [ ] **P26.4** A yearly rights review: every permission's term, territories, and credit line still current, and every review date renewed.
-- [ ] **P26.5** The errata routine: readers' reports checked against the source, fixed as a new plan version with a changelog (P4.6), and the reader thanked.
-- [ ] **P26.6** Retention: idle web browser profiles expire on schedule with notice (D10), and backups expire as published.
-- [ ] **P26.7 [OWNER]** Renew daybyword.com before **30 October** each year (Cloudflare; auto-renew recommended).
-- [ ] **P26.8 [OWNER]** Renew the Apple Developer Program membership each year on its date.
-- [ ] **P26.9** Watch the TLS certificates and the uptime of `/up` with a check the owner controls (no third-party tracking).
+Moved to BUILD.md on 2026-12-03 (D45).
 
 ## Phase 27: Future directions
 
@@ -220,21 +205,4 @@ never a built-in Bible reader (D13) or an AI feature (D23).
 
 ## Phase 30: The web's engine in the browser (D43)
 
-Added 2026-11-30 from the code review behind BUILD.md's Phase 29. At 1.0
-the browser sends the reader's whole record to daybyword.com for every view
-and action, and the server works out the answer and keeps nothing (D39 (4),
-E52). The domain module is already TypeScript and already passes the shared
-cases in a browser (`make test-domain-browser`). Working Today out in the
-browser means a reader's record never leaves it until they choose to sync,
-as in the app; no wait on the network; the whole web app offline, not only
-a kept week of Today; and no large request bodies or folding on the server.
-An agent's suggestion, for the owner to change: do this first after 1.0,
-before Phase 14, whose sync is simpler with a client that can fold; then
-Phase 19, and the historic plans (P10.8, Phase 6).
-
-- [ ] **P30.1** Decide and record how, in a decision that revises E38 and E52: a Vite entry outside SvelteKit's router that bundles `web/src/lib/domain/` (E38's first option), fingerprinted, under the unchanged strict CSP; how the public catalog reaches the browser (a versioned, cacheable file of the served catalog, the same facts the plan pages publish) and is kept for offline; and how the views are drawn without the server's HTML (the same Svelte components through `mount()`, or another way), with the string table still the only source of words.
-- [ ] **P30.2** Today, marking, undo, the welcome back, and starting a plan, worked out in the browser in place of `reading.js`'s calls to `/api/v1/today`, `/api/v1/events` and `/api/v1/preview`. The engine cases still pass in the browser and on the server (E33).
-- [ ] **P30.3** Progress, History, the calendar file, importing a record and changing a schedule (BUILD.md P29.14, P29.15), the same way.
-- [ ] **P30.4** Offline in full: every flow of the web tour with the server stopped, after one visit online. The queue of marks made offline (P8.11) is retired, since a mark no longer needs the server.
-- [ ] **P30.5** The compute endpoints: decide whether to keep them for a time (pages kept by an older release still call them; Phase 14's sync has its own API) or retire them, lower `BODY_SIZE_LIMIT`, and revisit the POST limit.
-- [ ] **P30.6 [OWNER]** The privacy policy and Settings' wording say the new truth (the record stays in the browser, and nothing of it reaches daybyword.com), approved by the owner before they are published. docs/web.md and docs/browsers.md updated, and the bundle's size stated.
+Moved to BUILD.md on 2026-12-03 (D45).

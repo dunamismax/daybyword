@@ -510,11 +510,11 @@ Handoff notes instead of ticking the box.
 
 ### Keeping BUILD.md short
 
-BUILD.md holds the plan for the work still ahead to version 1.0, so that
-every session can read it in full without filling its context with finished
-or distant work. Finished phases move to `BUILD-HISTORY.md`, and the work
-after 1.0 lives in `docs/roadmap.md` (D39); no session reads either by
-default.
+BUILD.md holds the plan for the next milestone (version 1.0 until it
+shipped on 2026-12-03; since then M4, Version 1.1, D45), so that every
+session can read it in full without filling its context with finished or
+distant work. Finished phases move to `BUILD-HISTORY.md`, and later work
+lives in `docs/roadmap.md` (D39); no session reads either by default.
 
 - **A phase is finished when every item and sub-item in it is ticked.** A
   phase with any open item, including an [OWNER], [GATE], [RIGHTS], or
@@ -540,8 +540,10 @@ default.
   principles, the Owner decisions table, the Engineering foundations, the
   Build status table, and the Handoff notes. The research findings are in
   `docs/research/findings.md` and keep their numbers.
-- **When 1.0 ships**, move the next phases from `docs/roadmap.md` into
-  BUILD.md whole, with their ids, as the next work.
+- **When a milestone ships** (1.0 did on 2026-12-03), move the next phases
+  from `docs/roadmap.md` into BUILD.md whole, with their ids, as the next
+  work, and leave a pointer in the roadmap where each was. Record the
+  choice and its reasons as a decision (D45 did for M4).
 - **Read `BUILD-HISTORY.md` only when you need it:** when an open item, a
   document, or a failing check refers to a finished item and you need its
   evidence, and then only that item's entry.
