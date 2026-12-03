@@ -662,7 +662,10 @@ remove an entry once it no longer applies.
   rather than loosening the check.
 - **UI tests: `app.open(daybyword://…)` launches the app again** with its
   launch arguments, so `-freshJournal YES` empties the record mid-test;
-  once a test has made its state, move through the app's own buttons. A
+  once a test has made its state, move through the app's own buttons.
+  The app restores its navigation between launches (`@SceneStorage`);
+  a Debug launch with `-freshJournal YES` skips that, so a test starting
+  from an empty record also starts from Today. A
   `Form`'s rows exist only once scrolled into view: swipe until an
   element is hittable before asserting on it.
 - **The browser pane runs the site's service worker on localhost**, which

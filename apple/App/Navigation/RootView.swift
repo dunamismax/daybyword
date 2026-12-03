@@ -61,7 +61,14 @@ struct RootView: View {
         .onAppear {
             guard !restored else { return }
             restored = true
-            navigation.restore(from: savedNavigation)
+            #if DEBUG
+                // A test that starts from an empty record starts from Today
+                // too, whatever an earlier run left open (E14).
+                let fresh = UserDefaults.standard.bool(forKey: "freshJournal")
+            #else
+                let fresh = false
+            #endif
+            if !fresh { navigation.restore(from: savedNavigation) }
             if let route = routes.route {
                 navigation.open(route)
                 routes.route = nil
