@@ -346,6 +346,24 @@ describe("the limit on POSTs, hardened (P29.9)", () => {
   });
 });
 
+describe("the launch (P18.5, P29.13)", () => {
+  it("lets search engines in, points them at the sitemap, and links the App Store app", async () => {
+    const robots = await (await fetch(`${production.base}/robots.txt`)).text();
+    expect(robots).toContain("Allow: /\n");
+    expect(robots).not.toMatch(/^Disallow: \/$/m);
+    expect(robots).toContain("Sitemap: https://daybyword.com/sitemap.xml");
+    const app = "https://apps.apple.com/us/app/day-by-word/id6829425132";
+    const home = await page(production, "/");
+    expect(home).not.toContain("in development");
+    expect(home).toContain(`<a href="${app}">Day by Word on the App Store</a>`);
+    // The footer's link is on every page, with nothing added for tracking.
+    expect(await page(production, "/today")).toContain(
+      `<a href="${app}">The iPhone and iPad app</a>`,
+    );
+    expect(await page(production, "/support")).toContain("Is there an app?");
+  });
+});
+
 describe("the compute endpoints' refusals (P17.7)", () => {
   it("refuse another content type, malformed JSON, a malformed record, and a body over the limit", async () => {
     const send = (body: string, type = "application/json", base = production.base) =>
@@ -487,9 +505,11 @@ describe("the production server", () => {
       "/plans/gospels-at-your-pace/week",
     ]) {
       const html = await (await fetch(`${production.base}${path}`)).text();
-      // The canonical link names the page's own public address and loads nothing (P29.12).
+      // The canonical link names the page's own public address and loads
+      // nothing (P29.12); a link to another site (the App Store, P29.13)
+      // loads nothing either: only src and <link href> do.
       expect(html.replace(/<link rel="canonical"[^>]*>/g, ""), path).not.toMatch(
-        /(src|href)="(https?:)?\/\//,
+        /(src="|<link [^>]*href=")(https?:)?\/\//,
       );
       expect(html, path).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
       expect(html, path).not.toMatch(/\sstyle="/);
@@ -559,7 +579,15 @@ describe("the shell every page shares", () => {
     it(`wraps ${path}`, async () => {
       const html = await page(production, path);
       expect(html.startsWith("<!doctype html>")).toBe(true);
-      expect(html).toContain('<meta name="robots" content="noindex" />');
+      // Since launch (P18.5) only the sitemap's pages are for search engines: a
+      // reader's own pages, a printable week and the not-found page say noindex.
+      const own = [
+        "/today",
+        "/plans/gospels-at-your-pace/week",
+        "/settings",
+        "/no-such-page",
+      ].includes(path);
+      expect(/<meta name="robots" content="noindex"\s*\/?>/.test(html), path).toBe(own);
       // The skip link is the first thing in the page, before the header.
       const body = html.slice(html.indexOf("<body"));
       expect(/<a [^>]*>/.exec(body)?.[0]).toContain('href="#content"');

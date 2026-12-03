@@ -44,7 +44,7 @@ Addresses for the server's own use, never linked from a page a reader sees:
 `/up` (the health check), `/healthz` (the deploy's check: status, the
 release's commit and the database, as JSON), `/assets/…` (the site's own files),
 `/sitemap.xml` (the home page, Plans, Support, Sources, the criteria, Accessibility, Privacy, Terms and every plan's page by their
-daybyword.com address, for search engines once robots.txt lets them in,
+daybyword.com address, for search engines, which robots.txt points to,
 P9.9, P18.5), and `/dev/components` (the component gallery, in development only).
 
 The home page, Plans and each plan's page carry a description and a link

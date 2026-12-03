@@ -4,6 +4,10 @@
 // the layout writes it into the page's head.
 export const siteOrigin = "https://daybyword.com";
 
+/** The app's page on the US App Store (BUILD.md P29.13): a plain link, with
+ * nothing added to it for tracking. */
+export const appStoreURL = "https://apps.apple.com/us/app/day-by-word/id6829425132";
+
 export interface Share {
   readonly title: string;
   readonly description: string;

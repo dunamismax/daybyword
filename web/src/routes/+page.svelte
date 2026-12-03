@@ -5,6 +5,7 @@
   // catalog's.
   import { pageTitle } from "#lib/sections.ts";
   import type { PlanSummary } from "#lib/server/catalog/present.ts";
+  import { appStoreURL } from "#lib/site.ts";
   import { text } from "#lib/strings.ts";
 
   let { data }: { data: { plans: readonly PlanSummary[] } } = $props();
@@ -62,6 +63,13 @@
   </section>
 {/if}
 
+<section class="mt-xl" aria-labelledby="home-app">
+  <h2 class="mt-0 mb-xs text-reference-list font-reference-list" id="home-app">
+    {text("home.app")}
+  </h2>
+  <p class="mt-0">{text("home.app-about")}</p>
+  <p class="mb-0"><a href={appStoreURL}>{text("home.app-link")}</a></p>
+</section>
 <section class="mt-xl" aria-labelledby="home-private">
   <h2 class="mt-0 mb-xs text-reference-list font-reference-list" id="home-private">
     {text("home.private")}

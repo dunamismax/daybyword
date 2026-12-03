@@ -1,2 +1,6 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /api/
+Disallow: /dev/
+
+Sitemap: https://daybyword.com/sitemap.xml

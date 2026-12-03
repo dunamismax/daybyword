@@ -8,7 +8,7 @@
   import BrowserNotice from "#lib/components/BrowserNotice.svelte";
   import SiteHeader from "#lib/components/SiteHeader.svelte";
   import type { Section } from "#lib/sections.ts";
-  import { siteOrigin, type Share } from "#lib/site.ts";
+  import { appStoreURL, siteOrigin, type Share } from "#lib/site.ts";
   import { text } from "#lib/strings.ts";
   import "../app.css";
   // The page's own scripts (src/browser/, E38, E52), each a same-origin file
@@ -59,6 +59,12 @@
     media="(prefers-color-scheme: dark)"
     content={tokens.color.background.dark}
   />
+  {#if !share}
+    <!-- Only public pages, those with a description and a place in the
+         sitemap, are for search engines (P18.5); a reader's own pages
+         (Today, Progress, Settings) and error pages are not. -->
+    <meta name="robots" content="noindex" />
+  {/if}
   {#if share}
     <!-- The page's one address, never with a query such as ?today= (BUILD.md
          P29.12); a large preview where the image is wide enough for one. -->
@@ -95,7 +101,6 @@
 <footer class="border-t border-line text-caption text-text-muted">
   <div class="page pt-l pb-xl">
     <p class="mt-0 mb-xs">{text("site.independence")}</p>
-    <p class="mt-0 mb-xs">{text("site.in-development")}</p>
     <nav aria-label={text("site.about-label")}>
       <ul class="m-0 flex list-none flex-wrap gap-x-m gap-y-xxs p-0">
         <li><a href="/support">{text("site.support")}</a></li>
@@ -104,6 +109,7 @@
         <li><a href="/accessibility">{text("site.accessibility")}</a></li>
         <li><a href="/privacy">{text("site.privacy")}</a></li>
         <li><a href="/terms">{text("site.terms")}</a></li>
+        <li><a href={appStoreURL}>{text("site.app")}</a></li>
       </ul>
     </nav>
   </div>

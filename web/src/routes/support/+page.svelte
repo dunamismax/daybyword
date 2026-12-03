@@ -4,6 +4,7 @@
   // the record, the server keeps nothing and logs no address). Every word
   // is the string table's.
   import { pageTitle } from "#lib/sections.ts";
+  import { appStoreURL } from "#lib/site.ts";
   import { text } from "#lib/strings.ts";
 
   const address = text("support.address");
@@ -26,6 +27,7 @@
     ["support.q-away", "support.a-away"],
     ["support.q-move", "support.a-move"],
     ["support.q-offline", "support.a-offline"],
+    ["support.q-app", "support.a-app"],
     ["support.q-free", "support.a-free"],
     ["support.q-church", "site.independence"],
   ] as const;
@@ -84,6 +86,9 @@
     {#each questions as [question, answer] (question)}
       <h3 class="mt-m mb-xxs text-body">{text(question)}</h3>
       <p class="mt-0">{text(answer)}</p>
+      {#if question === "support.q-app"}
+        <p class="mt-0"><a href={appStoreURL}>{text("home.app-link")}</a></p>
+      {/if}
     {/each}
   </section>
 </div>

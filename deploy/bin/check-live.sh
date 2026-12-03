@@ -29,7 +29,11 @@ for path in / /today /plans /progress /settings /plans/gospels-at-your-pace; do
 done
 [ "$(status /no-such-page)" = 404 ] || problem "an unknown address is not 404"
 [ "$(status /dev/components)" = 404 ] || problem "the component gallery is served"
-curl -fsS "$base/robots.txt" | grep -q '^Disallow: /$' || problem "robots.txt does not block crawling (P7.7)"
+# Open to search engines since launch (P18.5): robots.txt names the sitemap
+# and blocks nothing but the compute endpoints and the gallery.
+robots=$(curl -fsS "$base/robots.txt")
+printf '%s' "$robots" | grep -q '^Disallow: /$' && problem "robots.txt still blocks every page"
+printf '%s' "$robots" | grep -q '^Sitemap: https://daybyword.com/sitemap.xml$' || problem "robots.txt names no sitemap"
 
 # The plan questions post from the site's own page (E54): the answer is the
 # page, not SvelteKit's cross-site refusal, so the public scheme reaches it.
@@ -50,9 +54,15 @@ printf '%s' "$headers" | grep -qi '^x-dbw-route:' && problem "the route marker l
 for path in / /today /settings; do
   page=$(curl -fsS "$base$path")
   # The canonical link names the page's own address and loads nothing (P29.12).
-  printf '%s' "$page" | sed -E 's/<link rel="canonical"[^>]*>//g' | grep -Eqi '(src|href)="(https?:)?//' &&
-    problem "$path loads from another host"
-  printf '%s' "$page" | grep -q 'name="robots" content="noindex"' || problem "$path is not noindex (P7.7)"
+  # A link to another site (the App Store) is not loading from it: only src
+  # and <link href> load anything.
+  printf '%s' "$page" | sed -E 's/<link rel="canonical"[^>]*>//g' |
+    grep -Eqi '(src="|<link [^>]*href=")(https?:)?//' && problem "$path loads from another host"
+  # Public pages are for search engines; a reader's own pages are not (P18.5).
+  case $path in
+  /) printf '%s' "$page" | grep -q 'name="robots" content="noindex"' && problem "/ is noindex" ;;
+  *) printf '%s' "$page" | grep -q 'name="robots" content="noindex"' || problem "$path is not noindex" ;;
+  esac
   sheet=$(printf '%s' "$page" | grep -oE 'href="\.?/_app/immutable/assets/[^"]+\.css"' | head -n 1 | sed -E 's/^href="\.?//; s/"$//')
   [ -n "$sheet" ] && [ "$(status "$sheet")" = 200 ] || problem "$path's stylesheet does not load"
 done

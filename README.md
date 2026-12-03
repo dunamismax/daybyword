@@ -10,40 +10,41 @@ structure: a small, carefully reviewed catalog of plans, personal
 scheduling, reminders, progress, and a welcoming way to pick up again after
 missed days. It never shows Bible text itself.
 
-It is a native iPhone and iPad app and a web version at
-[daybyword.com](https://daybyword.com), self-hosted by the owner. It is an
+It is a free [iPhone and iPad app on the App Store](https://apps.apple.com/us/app/day-by-word/id6829425132) and a web version
+at [daybyword.com](https://daybyword.com), self-hosted by the owner. It is an
 independent Christian project with no denominational affiliation, and it
 does not speak for any church, ministry, or publisher.
 
 | | |
 |---|---|
-| **Website** | [daybyword.com](https://daybyword.com), live and marked "in development" |
+| **App** | [Day by Word on the App Store](https://apps.apple.com/us/app/day-by-word/id6829425132), free, for iPhone and iPad (US) |
+| **Website** | [daybyword.com](https://daybyword.com) |
 | **Plan** | [BUILD.md](BUILD.md): every step to version 1.0, with its current state |
 | **Source** | [GitHub](https://github.com/dunamismax/daybyword) · [Codeberg](https://codeberg.org/dunamismax/daybyword) |
 | **Support** | support@daybyword.com |
 
 ## Status
 
-**Version 1.0 is finished and going to App Review (2026-12-02).**
+**Version 1.0 is out (December 2026).**
 
-- **daybyword.com is live**, hidden from search engines until launch. You
-  can choose among eight plans (a few questions suggest up to three), start
-  one, see today's reading, mark it read, and take that back. Progress
-  keeps the record and each plan's history, where a plan's reading days or
-  finish date can change without starting over; a plan's week prints, and
-  the next four weeks go to your calendar. It installs as a web app and
-  opens offline. Your progress is kept in your own browser; the server
-  keeps none of it. Export your record, and import it into another browser
-  or the app.
-- **The iPhone and iPad app** does the same on the device, with reminders,
-  widgets, and Siri and Shortcuts. Version 1.0 is going to App Review for
-  the US App Store.
+- **[The iPhone and iPad app](https://apps.apple.com/us/app/day-by-word/id6829425132)** is free on the US App Store. Choose
+  among eight plans (a few questions suggest up to three), start one, and
+  see today's reading on Today, on your Home Screen and Lock Screen, and in
+  a reminder if you ask for one. Mark it read, take that back, ask Siri.
+  Progress keeps the record and each plan's history, where a plan's
+  reading days or finish date can change without starting over. A week
+  prints, and the next four weeks go to your calendar. Everything stays on
+  the device.
+- **[daybyword.com](https://daybyword.com)** does the same in a browser. It
+  installs as a web app and opens offline, and your progress is kept in
+  your own browser; the server keeps none of it. Export your record from
+  either, and import it into the other.
 - **The eight plans are Day by Word's own** ([docs/plans.md](docs/plans.md)),
   each worked out from a documented rule and checked by the compiler. The
   reading rules are one specification ([docs/engine.md](docs/engine.md))
   with a Swift and a TypeScript runtime held to the same cases.
-- **Next:** launch once App Review approves, then the work after 1.0
-  ([docs/roadmap.md](docs/roadmap.md)).
+- **Next:** the work after 1.0 ([docs/roadmap.md](docs/roadmap.md)): church
+  calendars and historic plans, optional backup and sync, more ways to read.
 
 ## What it does
 
@@ -84,9 +85,9 @@ does not speak for any church, ministry, or publisher.
 | Milestone | What it delivers |
 |---|---|
 | M0 Stack alignment | The web and server on SvelteKit and PostgreSQL, the native app kept as it is (done) |
-| M1 Foundation | References, the catalog compiler, the reading engine, and daybyword.com deployed in development (done) |
+| M1 Foundation | References, the catalog compiler, the reading engine, and daybyword.com deployed (done) |
 | M2 First light | Three plans, Today, marking, reminders, and the return flow, on TestFlight and the web (done) |
-| M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, importing a record, changing a schedule, and launch (under way: App Review and launch remain) |
+| M3 Version 1.0 | Choosing a plan, the eight-plan launch catalog, progress, widgets, print, the installable web app, legal pages, importing a record, changing a schedule, and launch (done, December 2026) |
 | After 1.0 | Church calendars and historic plans, optional accounts and sync, more Bible apps, groups, and more ([docs/roadmap.md](docs/roadmap.md)) |
 
 ## Technology

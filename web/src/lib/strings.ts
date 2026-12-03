@@ -10,7 +10,6 @@ const english = {
   "site.line": "Find your plan. Read your Bible. Keep your place.",
   "site.independence":
     "Day by Word is independent and not affiliated with any church or denomination.",
-  "site.in-development": "Day by Word is in development.",
   "site.page-title": "{page} · Day by Word",
   "site.skip-to-content": "Skip to content",
   "site.sections-label": "Sections",
@@ -25,6 +24,7 @@ const english = {
   "site.accessibility": "Accessibility",
   "site.privacy": "Privacy",
   "site.terms": "Terms",
+  "site.app": "The iPhone and iPad app",
   "site.about-label": "About Day by Word",
 
   "home.about":
@@ -43,6 +43,10 @@ const english = {
   "home.plans": "The plans",
   "home.plans-about": "Every plan in Day by Word today:",
   "home.plans-all": "Every plan, with help choosing",
+  "home.app": "On iPhone and iPad",
+  "home.app-about":
+    "Day by Word is also a free app for iPhone and iPad. It keeps your plans and record on your device, and adds reminders when you want them, widgets for your Home Screen and Lock Screen, and Siri.",
+  "home.app-link": "Day by Word on the App Store",
   "home.private": "Yours, and private",
   "home.private-about":
     "No account, no ads, and no tracking. On the web, your plans and what you mark stay in this browser.",
@@ -695,10 +699,13 @@ const english = {
     "Nothing is lost. When you come back, you're welcomed back and choose how to go on, and nothing changes until you choose.",
   "support.q-move": "Can I take my record to another browser or device?",
   "support.a-move":
-    "Day by Word doesn't sync between browsers or devices. Settings can export your reading record as a file, so you keep a copy.",
+    "Day by Word doesn't sync between browsers or devices. In Settings you can export your reading record as a file, and import it in another browser or in the app.",
   "support.q-offline": "Does it work offline?",
   "support.a-offline":
     "Once you've opened it with a connection, Today, Plans, Progress and Settings open without one, and readings you mark offline are saved when you're back online.",
+  "support.q-app": "Is there an app?",
+  "support.a-app":
+    "Yes, for iPhone and iPad, free on the App Store. It keeps your plans and record on your device, and adds reminders, widgets and Siri.",
   "support.q-free": "Is Day by Word free?",
   "support.a-free": "Yes, and it has no ads.",
   "support.q-church": "Who makes Day by Word?",
