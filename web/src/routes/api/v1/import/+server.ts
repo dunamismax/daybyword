@@ -4,7 +4,7 @@
 // browser keeps the added events once the reader confirms. A refused file
 // is a 422 whose error is the refusal's kind. Nothing is kept.
 import { servedCatalog } from "#lib/server/catalog/read.ts";
-import { importAnswer, ReadingRequestError, RecordImportError } from "#lib/server/reading.ts";
+import { importAnswer, ReadingRequestError, RecordImportError } from "#lib/reading.ts";
 import { readJSON, refused } from "../request.ts";
 
 export const POST = async ({ request }: { request: Request }) => {

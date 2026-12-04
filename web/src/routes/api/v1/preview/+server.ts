@@ -6,7 +6,7 @@
 // the reader's limit, the later date that fits. Nothing is kept, and
 // nothing is started or changed.
 import { servedCatalog } from "#lib/server/catalog/read.ts";
-import { changePreview, ReadingRequestError, startPreview } from "#lib/server/reading.ts";
+import { changePreview, ReadingRequestError, startPreview } from "#lib/reading.ts";
 import { readJSON, refused } from "../request.ts";
 
 export const POST = async ({ request }: { request: Request }) => {

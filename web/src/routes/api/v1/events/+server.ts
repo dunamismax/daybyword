@@ -4,7 +4,7 @@
 // to its own journal. The server makes the id and checks the event against
 // the journal sent, and keeps nothing.
 import { servedCatalog } from "#lib/server/catalog/read.ts";
-import { newEvents, ReadingRequestError } from "#lib/server/reading.ts";
+import { newEvents, ReadingRequestError } from "#lib/reading.ts";
 import { readJSON, refused } from "../request.ts";
 
 export const POST = async ({ request }: { request: Request }) => {

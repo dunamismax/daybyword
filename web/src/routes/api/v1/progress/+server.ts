@@ -6,7 +6,7 @@ import { render } from "svelte/server";
 import ProgressView from "#lib/components/ProgressView.svelte";
 import { namingConventions, type NamingConvention } from "#lib/domain/index.ts";
 import { servedCatalog } from "#lib/server/catalog/read.ts";
-import { journalRequest, progressPage, ReadingRequestError } from "#lib/server/reading.ts";
+import { journalRequest, progressPage, ReadingRequestError } from "#lib/reading.ts";
 import { readJSON, refused } from "../request.ts";
 
 export const POST = async ({ request }: { request: Request }) => {

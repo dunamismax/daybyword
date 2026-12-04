@@ -10,7 +10,7 @@ import {
   ReadingRequestError,
   todayPage,
   type ReadingOptions,
-} from "#lib/server/reading.ts";
+} from "#lib/reading.ts";
 import {
   addDays,
   civilDateText,

@@ -4,7 +4,7 @@
 // src/browser/reading.js to save. Nothing is kept.
 import { namingConventions, type NamingConvention } from "#lib/domain/index.ts";
 import { servedCatalog } from "#lib/server/catalog/read.ts";
-import { calendarFor, journalRequest, ReadingRequestError } from "#lib/server/reading.ts";
+import { calendarFor, journalRequest, ReadingRequestError } from "#lib/reading.ts";
 import { readJSON, refused } from "../request.ts";
 
 export const POST = async ({ request }: { request: Request }) => {
