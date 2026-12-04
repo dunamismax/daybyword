@@ -18,7 +18,7 @@ sessions build Day by Word step by step, working under
 | | |
 |---|---|
 | **Phase** | **M4 Version 1.1** (D45, 2026-12-03). Version 1.0 shipped on 2026-12-03: the app is on the US App Store (1.0.0, build 168) and daybyword.com is open to search engines (`v1.0.0`, 8530d91). Phase 18 keeps P18.6 (the owner's announcement) and P18.8 (more storefronts). M4: Phase 31 (device checks) 0 of 5, Phase 30 (the web's engine in the browser) 1 of 6, Phase 26 (operations) 0 of 9 |
-| **Next item** | **P30.2**: Today, marking, undo, the welcome back and starting a plan worked out in the browser, as E67 decided (P30.1, 2026-12-04). Phase 31's checks come first in order but each waits on the owner's devices; P18.8 as each storefront's rights review completes |
+| **Next item** | **P30.2**, begun (its note says what is left): Today, marking, undo, the welcome back and starting a plan worked out in the browser, as E67 decided. P30.3 and P30.4 follow, best done with it in one pass, since the web tour's offline pass tests the queue P30.4 retires. Phase 31's checks come first in order but each waits on the owner's devices; P18.8 as each storefront's rights review completes |
 | **Also open** | [GATE DEMO] is open since P8.14; D38's letters come with the plans after 1.0 |
 | **Waiting on the owner** | **Phase 31**: P12.2b (Lock Screen widgets), P12.6b (the app on a Mac), P15.1b (Android install), P17.1b (a VoiceOver listening pass), P17.9 (a week of reminders); say what you find. **P18.6**: announce Day by Word where you choose. Optional: add daybyword.com to a search engine's own console and submit its sitemap |
 | **Live** | https://daybyword.com serves 8530d91 (deployed 2026-12-03), open to search engines. The app: https://apps.apple.com/us/app/day-by-word/id6829425132, 1.0.0 (build 168), US only, free. |
@@ -570,6 +570,7 @@ Phase 19, and the historic plans (P10.8, Phase 6).
 - [x] **P30.1** Decide and record how, in a decision that revises E38 and E52: a Vite entry outside SvelteKit's router that bundles `web/src/lib/domain/` (E38's first option), fingerprinted, under the unchanged strict CSP; how the public catalog reaches the browser (a versioned, cacheable file of the served catalog, the same facts the plan pages publish) and is kept for offline; and how the views are drawn without the server's HTML (the same Svelte components through `mount()`, or another way), with the string table still the only source of words.
   - *Result (agent, 2026-12-04):* E67. The bundle is `web/src/client/reading.ts` imported by the layout as `?worker&url`: one hashed ES module under `/_app/immutable/workers/`, which SvelteKit 3.4 copies to the client on purpose, with no new package or second build. The catalog is `/catalog.json`, read from PostgreSQL, with a format number and an ETag; the service worker keeps it with each release. The views are the same components through `mount()`, with props from the presentation code, which moves out of `src/lib/server/`. A spike in the production build drew `TodayCards` with `mount()` under the unchanged CSP in headless Chrome: 101 KB minified, 30 KB Brotli. The spike was reverted.
 - [ ] **P30.2** Today, marking, undo, the welcome back, and starting a plan, worked out in the browser in place of `reading.js`'s calls to `/api/v1/today`, `/api/v1/events` and `/api/v1/preview`. The engine cases still pass in the browser and on the server (E33).
+  - *Note (agent, 2026-12-04):* begun. Step 1 is done, with no change in behaviour: the presentation code moved to `web/src/lib/reading.ts` (from `src/lib/server/`) and `dayText` to `src/lib/day-text.ts`. The catalog's types and wire form are in `src/lib/catalog.ts`; `read.ts` builds the wire from PostgreSQL and exports `servedCatalogWire()`, and `test/db/read.test.ts` checks it reads back as the same catalog. Still to do: the `/catalog.json` route and the service worker keeping it, the bundle `src/client/reading.ts` (the `?worker&url` import and `worker.plugins` in `vite.config.ts`), `mount()` in place of the endpoints' HTML, the layout linking it, and the web tour.
 - [ ] **P30.3** Progress, History, the calendar file, importing a record and changing a schedule (BUILD.md P29.14, P29.15), the same way.
 - [ ] **P30.4** Offline in full: every flow of the web tour with the server stopped, after one visit online. The queue of marks made offline (P8.11) is retired, since a mark no longer needs the server.
 - [ ] **P30.5** The compute endpoints: decide whether to keep them for a time (pages kept by an older release still call them; Phase 14's sync has its own API) or retire them, lower `BODY_SIZE_LIMIT`, and revisit the POST limit.
@@ -604,22 +605,28 @@ points there.
 
 *Replaced each session; keep under 25 lines. History lives in Git.*
 
-- **2026-12-03: version 1.0 shipped.** The app, 1.0.0 (build 168, from
-  4c03f2e), is on the US App Store, free, iPhone and iPad (not Mac or
-  Vision Pro yet). daybyword.com serves 8530d91, tagged `v1.0.0`: open to
-  search engines (P18.5), with the app linked from the home page, the
-  footer and Support (P29.13). Phase 29 is finished and in
-  BUILD-HISTORY.md.
-- **What 1.0 holds:** eight original plans; choosing a plan; Today with
-  Mark read, Undo, part read and Skip; the welcome back; three schedule
-  behaviors, and Change schedule; Progress and History; reminders, widgets
-  and Siri in the app; print, calendar files, export and import; the
-  installable, offline web app; no accounts, analytics or Bible text.
-- **Checks for the release day:** `make check-web` and the web tour
-  (Firefox 708, Chrome 1049) passed; the app and Swift code were unchanged
-  since the full check of 2026-12-02. The deploy's candidate, live and
-  public checks and the owner's other sites passed.
-- **M4 Version 1.1** (D45): Phases 31, 30 and 26 moved here from
-  docs/roadmap.md, with their ids; the roadmap keeps a pointer for each.
-- **Next:** P30.1 (how the browser works Today out), then P30.2. Phase 31
-  waits on the owner's devices; P18.6 is the owner's.
+- **2026-12-04: P30.1 done, P30.2 begun.** E67 (docs/decisions.md)
+  records how the web will work out the record in the browser: a
+  `?worker&url` bundle (`web/src/client/reading.ts`), the catalog as
+  `/catalog.json` kept with each release by the service worker, and the
+  same Svelte components through `mount()`. A spike in the production
+  build proved it under the unchanged strict CSP (reverted; 101 KB
+  minified, 30 KB Brotli for `TodayCards` with the runtime).
+- **P30.2 step 1, committed:** the presentation code and the catalog's
+  shape moved out of `src/lib/server/` (`src/lib/reading.ts`,
+  `src/lib/day-text.ts`, `src/lib/catalog.ts` with `catalogFromWire`),
+  and `servedCatalogWire()` was added. Behaviour is unchanged: the
+  endpoints, pages and `reading.js` work as before. P30.2's note lists
+  what is left.
+- **Suggestion:** do P30.2–P30.4 together. Once marks are made in the
+  browser, the web tour's offline pass (`scripts/webtour.swift`, which
+  counts the `pending` store) needs rewriting for P30.4.
+- **Not deployed:** daybyword.com still serves 8530d91, and nothing in
+  this session changes what a reader sees. Hold any deploy of Phase 30's
+  browser work until P30.6's privacy wording is approved, since the
+  published policy says the record is sent to the server.
+- **This Mac:** it had no iPhone simulator, so `make test-app` failed. An
+  "iPhone 18 Pro" (iOS 27.2) was created with `simctl`.
+- **Checks:** `make check` passed. `make check-full` was not run (no
+  milestone, no deploy).
+- **Waiting on the owner:** Phase 31's device checks, P18.6.

@@ -12,7 +12,7 @@ import {
   Versification,
   type PlanVersion,
 } from "#lib/domain/index.ts";
-import type { CatalogPlan, ServedCatalog } from "#lib/server/catalog/read.ts";
+import type { CatalogPlan, ServedCatalog } from "#lib/catalog.ts";
 import {
   calendarFor,
   changePreview,
@@ -25,7 +25,7 @@ import {
   ReadingRequestError,
   todayCards,
   todayPage,
-} from "#lib/server/reading.ts";
+} from "#lib/reading.ts";
 
 const repository = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, repository), "utf8");

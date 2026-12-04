@@ -3,7 +3,7 @@
   // server from the journal the browser sent and inserted by
   // src/browser/reading.js, which runs the buttons from their data attributes.
   // Every word is the string table's or the catalog's.
-  import type { TodayCard } from "#lib/server/reading.ts";
+  import type { TodayCard } from "#lib/reading.ts";
   import { text } from "#lib/strings.ts";
   import CopyButton from "./CopyButton.svelte";
   import ReferenceBlock from "./ReferenceBlock.svelte";

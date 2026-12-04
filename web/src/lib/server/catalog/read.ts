@@ -6,87 +6,25 @@
 // DATABASE_URL (local work with no database) there is no catalog.
 import pg from "pg";
 import {
-  BookRegistry,
-  goals as goalOrder,
-  isGoal,
-  isPlanID,
-  parseReading,
-  Versification,
-  type Behavior,
-  type BookID,
-  type Goal,
-  type PlanID,
-  type PlanVersion,
-  type ScheduleKind,
-} from "#lib/domain/index.ts";
+  catalogFormat,
+  catalogFromWire,
+  type CatalogFacts,
+  type CatalogWire,
+  type ServedCatalog,
+} from "#lib/catalog.ts";
 
-export type CoverageClaim = "whole-bible" | "books" | "selection";
-export type ReviewLevel = "checked" | "reviewed" | "expert";
-
-/** What the compiler computed from a plan's schedule (docs/catalog-format.md, "What the compiler adds"). */
-export interface CatalogFacts {
-  readonly verses: number;
-  readonly uniqueVerses: number;
-  /** Passages in plan-file writing, joined by "; "; empty when there are none. */
-  readonly repeats: string;
-  readonly omitted: string;
-  readonly wholeChapters: number;
-  readonly partialChapters: number;
-  readonly wordsMinimum: number;
-  readonly wordsMedian: number;
-  readonly wordsMaximum: number;
-}
-
-/** One plan version as the catalog holds it. */
-export interface CatalogPlan {
-  readonly id: PlanID;
-  readonly version: number;
-  readonly title: string;
-  readonly creator: string;
-  readonly summary: string;
-  readonly suits: string;
-  readonly coverage: CoverageClaim;
-  readonly canon: string;
-  readonly books: readonly BookID[];
-  readonly limitations: string;
-  readonly instructions: string;
-  readonly source: string;
-  /** Its entry in catalog/SOURCES.md. */
-  readonly rights: string;
-  readonly review: ReviewLevel;
-  readonly facts: CatalogFacts;
-  /** The plan as the reading rules take it. */
-  readonly plan: PlanVersion;
-}
-
-/** A goal and its plans, in the order the plan list shows them (catalog/goals.json). */
-export interface CatalogGoal {
-  readonly goal: Goal;
-  readonly plans: readonly PlanID[];
-}
-
-export interface ServedCatalog {
-  readonly importId: number;
-  /** In the compiler's order. */
-  readonly plans: readonly CatalogPlan[];
-  /** In the engine's order; an import from before goals has none. */
-  readonly goals: readonly CatalogGoal[];
-  readonly registry: BookRegistry;
-  readonly versification: Versification;
-  /** What the book registry's names and orders were checked against (books.json's sources). */
-  readonly bookSources: readonly BookSource[];
-}
-
-/** A work the book registry cites (catalog/scripture/books.json). */
-export interface BookSource {
-  readonly title: string;
-  readonly publisher: string;
-  readonly url: string;
-  readonly usedFor: string;
-}
+export type {
+  BookSource,
+  CatalogFacts,
+  CatalogGoal,
+  CatalogPlan,
+  CoverageClaim,
+  ReviewLevel,
+  ServedCatalog,
+} from "#lib/catalog.ts";
 
 let pool: pg.Pool | undefined;
-let cached: ServedCatalog | undefined;
+let cached: { readonly catalog: ServedCatalog; readonly wire: CatalogWire } | undefined;
 
 interface PlanRow {
   id: string;
@@ -124,7 +62,8 @@ interface AssignmentRow {
   words: number;
 }
 
-async function read(client: pg.Pool, importId: number): Promise<ServedCatalog> {
+/** The import's catalog in its wire form (src/lib/catalog.ts), as /catalog.json serves it. */
+async function read(client: pg.Pool, importId: number): Promise<CatalogWire> {
   const [resources, plans, assignments, goalRows] = await Promise.all([
     client.query<{ name: string; content: string }>(
       "select name, content from app.scripture_resources where import_id = $1",
@@ -158,32 +97,32 @@ async function read(client: pg.Pool, importId: number): Promise<ServedCatalog> {
     if (!found) throw new Error(`the catalog has no ${name}`);
     return found.content;
   };
-  const registry = new BookRegistry(resource("books.json"));
-  const cited = (JSON.parse(resource("books.json")) as { sources?: BookSource[] }).sources ?? [];
-  const bookSources = cited.map(({ title, publisher, url, usedFor }) => ({
-    title,
-    publisher,
-    url,
-    usedFor,
-  }));
-  const versification = new Versification("english", resource("versification/english.tsv"));
-
-  const goals: CatalogGoal[] = goalOrder.flatMap((goal) => {
-    const own = goalRows.rows.filter((row) => row.goal === goal).map((row) => row.plan_id);
-    return own.length === 0 ? [] : [{ goal, plans: own.filter(isPlanID) }];
-  });
-  const stray = goalRows.rows.find((row) => !isGoal(row.goal));
-  if (stray) throw new Error(`the catalog has a goal named ${stray.goal}`);
-
+  const goals: { goal: string; plans: string[] }[] = [];
+  for (const row of goalRows.rows) {
+    const goal = goals.find((entry) => entry.goal === row.goal);
+    if (goal) goal.plans.push(row.plan_id);
+    else goals.push({ goal: row.goal, plans: [row.plan_id] });
+  }
   return {
+    format: catalogFormat,
     importId,
-    registry,
-    versification,
-    bookSources,
+    scripture: {
+      books: resource("books.json"),
+      versification: resource("versification/english.tsv"),
+    },
     goals,
     plans: plans.rows.map((row) => {
-      if (!isPlanID(row.id)) throw new Error(`the catalog has a plan with the id ${row.id}`);
-      const own = assignments.rows.filter((assignment) => assignment.plan_id === row.id);
+      const facts: CatalogFacts = {
+        verses: row.verses,
+        uniqueVerses: row.unique_verses,
+        repeats: row.repeats,
+        omitted: row.omitted,
+        wholeChapters: row.whole_chapters,
+        partialChapters: row.partial_chapters,
+        wordsMinimum: row.words_minimum,
+        wordsMedian: row.words_median,
+        wordsMaximum: row.words_maximum,
+      };
       return {
         id: row.id,
         version: row.version,
@@ -191,40 +130,45 @@ async function read(client: pg.Pool, importId: number): Promise<ServedCatalog> {
         creator: row.creator,
         summary: row.summary,
         suits: row.suits,
-        coverage: row.coverage as CoverageClaim,
+        schedule: row.schedule,
+        behaviors: row.behaviors.split(", "),
+        readingDays: row.reading_days,
+        coverage: row.coverage,
         canon: row.canon,
-        books: row.books.split(", ") as BookID[],
+        books: row.books.split(", "),
         limitations: row.limitations,
         instructions: row.instructions,
         source: row.source,
         rights: row.rights,
-        review: row.review as ReviewLevel,
-        facts: {
-          verses: row.verses,
-          uniqueVerses: row.unique_verses,
-          repeats: row.repeats,
-          omitted: row.omitted,
-          wholeChapters: row.whole_chapters,
-          partialChapters: row.partial_chapters,
-          wordsMinimum: row.words_minimum,
-          wordsMedian: row.words_median,
-          wordsMaximum: row.words_maximum,
-        },
-        plan: {
-          id: row.id,
-          version: row.version,
-          schedule: row.schedule as ScheduleKind,
-          behaviors: row.behaviors.split(", ") as Behavior[],
-          readingDays: row.reading_days,
-          assignments: own.map((assignment) => ({
-            id: assignment.id,
-            reading: parseReading(assignment.reading, versification),
-          })),
-          words: new Map(own.map((assignment) => [assignment.id, assignment.words])),
-        },
+        review: row.review,
+        facts,
+        assignments: assignments.rows
+          .filter((assignment) => assignment.plan_id === row.id)
+          .map((assignment) => [assignment.id, assignment.reading, assignment.words] as const),
       };
     }),
   };
+}
+
+/** The current import's catalog, read once per import; undefined without a database or an import. */
+async function current(url: string | undefined): Promise<typeof cached> {
+  if (url === undefined || url === "") return undefined;
+  pool ??= new pg.Pool({
+    connectionString: url,
+    max: 4,
+    connectionTimeoutMillis: 2_000,
+    idleTimeoutMillis: 30_000,
+  });
+  const found = await pool.query<{ import_id: number }>(
+    "select import_id from app.catalog_current limit 1",
+  );
+  const importId = found.rows[0]?.import_id;
+  if (importId === undefined) return undefined;
+  if (cached?.catalog.importId !== importId) {
+    const wire = await read(pool, importId);
+    cached = { catalog: catalogFromWire(wire), wire };
+  }
+  return cached;
 }
 
 /**
@@ -234,20 +178,17 @@ async function read(client: pg.Pool, importId: number): Promise<ServedCatalog> {
 export async function servedCatalog(
   url: string | undefined = process.env["DATABASE_URL"],
 ): Promise<ServedCatalog | undefined> {
-  if (url === undefined || url === "") return undefined;
-  pool ??= new pg.Pool({
-    connectionString: url,
-    max: 4,
-    connectionTimeoutMillis: 2_000,
-    idleTimeoutMillis: 30_000,
-  });
-  const current = await pool.query<{ import_id: number }>(
-    "select import_id from app.catalog_current limit 1",
-  );
-  const importId = current.rows[0]?.import_id;
-  if (importId === undefined) return undefined;
-  if (cached?.importId !== importId) cached = await read(pool, importId);
-  return cached;
+  return (await current(url))?.catalog;
+}
+
+/**
+ * The catalog being served in its wire form, for /catalog.json (E67), or
+ * undefined as `servedCatalog` is. Throws when the database cannot be reached.
+ */
+export async function servedCatalogWire(
+  url: string | undefined = process.env["DATABASE_URL"],
+): Promise<CatalogWire | undefined> {
+  return (await current(url))?.wire;
 }
 
 /** Closes the pool and forgets the catalog, for tests and shutdown. */

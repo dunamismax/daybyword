@@ -1,9 +1,10 @@
-// The reader's own record, worked out on the server from what the browser
-// sends and kept nowhere (BUILD.md D39, P8.10c; docs/decisions.md E52): the
-// journal the browser keeps in IndexedDB is folded with the served catalog,
-// Today is answered by the domain module, and a new event is made by the
-// same rules the app's are. Nothing here is stored, logged or cached, and
-// nothing here restates a reading rule. Server-only.
+// The reader's own record, worked out from the journal the browser keeps in
+// IndexedDB (BUILD.md D39, P8.10c; docs/decisions.md E52, E67): the journal
+// is folded with the served catalog, Today is answered by the domain module,
+// and a new event is made by the same rules the app's are. Nothing here is
+// stored, logged or cached, and nothing here restates a reading rule. It
+// imports nothing server-only, so the compute endpoints and, from Phase 30,
+// the browser's bundle run the same code.
 import { calendarFile, type CalendarEvent } from "#lib/calendar.ts";
 import {
   assignmentPositions,
@@ -57,8 +58,8 @@ import {
 } from "#lib/domain/index.ts";
 import { placeInPrint, referenceOf, type Reference } from "#lib/reference.ts";
 import { listText, minutesRangeText, text } from "#lib/strings.ts";
-import { dayText } from "./catalog/present.ts";
-import type { ServedCatalog } from "./catalog/read.ts";
+import type { ServedCatalog } from "#lib/catalog.ts";
+import { dayText } from "#lib/day-text.ts";
 
 /** Why a request is refused, in a word the browser's script can act on. */
 export class ReadingRequestError extends Error {

@@ -31,6 +31,7 @@ import {
   workloadRangeText,
   type StringKey,
 } from "#lib/strings.ts";
+import { dayText } from "#lib/day-text.ts";
 import type { CatalogPlan, ServedCatalog } from "./read.ts";
 import { dataSources, sourceEntries, type Credit } from "./sources.ts";
 
@@ -244,29 +245,6 @@ export function planSuggestions(catalog: ServedCatalog, answers: Answers): PlanS
 // A Monday that is also the first of a month, so one start serves both
 // kinds of sample: a week from a Monday, and a month's first seven days.
 const sampleStart = civilDate(2001, 1, 1);
-
-const months = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-] as const;
-
-/** "Monday 4 January": a date as a week's checklist names it. */
-export function dayText(date: CivilDate): string {
-  return text(`date.${months[date.month - 1] ?? "january"}`, {
-    weekday: text(`weekday.${weekdays[weekday(date) - 1] ?? "monday"}`),
-    day: String(date.day),
-  });
-}
 
 /**
  * The engine's days ahead for a reader who starts the plan on `start`, with

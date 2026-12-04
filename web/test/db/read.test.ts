@@ -6,15 +6,16 @@ import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
 import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
+import { catalogFromWire } from "#lib/catalog.ts";
+import { dayText } from "#lib/day-text.ts";
 import {
-  dayText,
   planGroups,
   planList,
   planPage,
   planSuggestions,
   planWeek,
 } from "#lib/server/catalog/present.ts";
-import { closeCatalog, servedCatalog } from "#lib/server/catalog/read.ts";
+import { closeCatalog, servedCatalog, servedCatalogWire } from "#lib/server/catalog/read.ts";
 
 const run = promisify(execFile);
 const web = new URL("../../", import.meta.url).pathname;
@@ -72,6 +73,24 @@ describe("the served catalog", () => {
     }
     // The same import is read once and kept.
     expect(await servedCatalog(url)).toBe(catalog);
+    // Its wire form (/catalog.json, E67) survives JSON and reads back as the
+    // same catalog, as the browser will read it.
+    const wire = await servedCatalogWire(url);
+    if (!wire || !catalog) throw new Error("no catalog");
+    const again = catalogFromWire(JSON.parse(JSON.stringify(wire)));
+    expect(again.goals).toEqual(catalog.goals);
+    expect(again.bookSources).toEqual(catalog.bookSources);
+    const facts = (plans: typeof catalog.plans) =>
+      plans.map((entry) => ({ ...entry, plan: undefined }));
+    expect(facts(again.plans)).toEqual(facts(catalog.plans));
+    for (const [index, plan] of again.plans.entries()) {
+      const before = catalog.plans[index]?.plan;
+      expect(plan.plan.schedule).toBe(before?.schedule);
+      expect(plan.plan.behaviors).toEqual(before?.behaviors);
+      expect(plan.plan.readingDays).toBe(before?.readingDays);
+      expect(plan.plan.assignments).toEqual(before?.assignments);
+      expect([...(plan.plan.words ?? [])]).toEqual([...(before?.words ?? [])]);
+    }
   }, 120_000);
 
   it("gives the plan pages their list, sample weeks and coverage", async () => {

@@ -1926,11 +1926,13 @@ the registry and the versification).
 `TodayCards`, `ProgressView` and the rest are mounted into their
 container with Svelte's client `mount()`, replacing what was there, in
 place of the HTML the endpoints rendered with `svelte/server`. Their
-props come from the presentation code now in `src/lib/server/reading.ts`.
-That code turns the domain module's answers into cards and words from the
-string table, and it moves to `src/lib/reading/` (no `pg`, no server
-imports), so the server endpoints and the browser run the same code while
-the endpoints last (P30.5). The string table stays the only source of
+props come from the presentation code, which turns the domain module's
+answers into cards and words from the string table. *Done 2026-12-04:* it
+moved from `src/lib/server/reading.ts` to `src/lib/reading.ts`, with
+`dayText` in `src/lib/day-text.ts` and the catalog's types and wire form
+in `src/lib/catalog.ts` (no `pg`, no server imports), so the server
+endpoints and the browser run the same code while the endpoints last
+(P30.5). The string table stays the only source of
 words. The bundle imports `strings.ts` and nothing else that writes
 words, and the data attributes the pages carry stay as they are. The
 components use no inline `style` and no transitions, so the client

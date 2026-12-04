@@ -51,6 +51,11 @@ files when APIs are needed.
 - The catalog is read on the server, from PostgreSQL, as the read-only web
   role (`src/lib/server/catalog/read.ts`): once per import, kept in
   memory, with one small query a request to see which import is current.
+  It is read into a wire form and built into a `ServedCatalog` by
+  `src/lib/catalog.ts` (`catalogFromWire`), which the browser's bundle
+  will share (E67). The presentation code the compute endpoints use,
+  `src/lib/reading.ts` (with `src/lib/day-text.ts`), imports nothing
+  server-only for the same reason.
   `present.ts` beside it turns a plan into what its pages show: the
   compiler's facts, the domain module's workload and sample week (the
   engine's days ahead for a candidate enrollment), and words from the

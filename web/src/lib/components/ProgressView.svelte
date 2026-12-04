@@ -6,7 +6,7 @@
   // the books explored in any plan with their verses and chapters read
   // (P11.1, P11.4), and each plan's readings by state, never a score, grouped
   // with its history (P11.5).
-  import type { ProgressPage } from "#lib/server/reading.ts";
+  import type { ProgressPage } from "#lib/reading.ts";
   import { text, type StringKey } from "#lib/strings.ts";
 
   let { progress }: { progress: ProgressPage } = $props();
