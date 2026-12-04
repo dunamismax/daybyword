@@ -17,12 +17,12 @@ sessions build Day by Word step by step, working under
 
 | | |
 |---|---|
-| **Phase** | **M4 Version 1.1** (D45, 2026-12-03). Version 1.0 shipped on 2026-12-03: the app is on the US App Store (1.0.0, build 168) and daybyword.com is open to search engines (`v1.0.0`, 8530d91). Phase 18 keeps P18.6 (the owner's announcement) and P18.8 (more storefronts). M4: Phase 31 (device checks) 0 of 5, Phase 30 (the web's engine in the browser) 0 of 6, Phase 26 (operations) 0 of 9 |
-| **Next item** | **P30.1**: decide and record how the web works Today out in the browser (a decision revising E38 and E52), then P30.2. Phase 31's checks come first in order but each waits on the owner's devices; P18.8 as each storefront's rights review completes |
+| **Phase** | **M4 Version 1.1** (D45, 2026-12-03). Version 1.0 shipped on 2026-12-03: the app is on the US App Store (1.0.0, build 168) and daybyword.com is open to search engines (`v1.0.0`, 8530d91). Phase 18 keeps P18.6 (the owner's announcement) and P18.8 (more storefronts). M4: Phase 31 (device checks) 0 of 5, Phase 30 (the web's engine in the browser) 1 of 6, Phase 26 (operations) 0 of 9 |
+| **Next item** | **P30.2**: Today, marking, undo, the welcome back and starting a plan worked out in the browser, as E67 decided (P30.1, 2026-12-04). Phase 31's checks come first in order but each waits on the owner's devices; P18.8 as each storefront's rights review completes |
 | **Also open** | [GATE DEMO] is open since P8.14; D38's letters come with the plans after 1.0 |
 | **Waiting on the owner** | **Phase 31**: P12.2b (Lock Screen widgets), P12.6b (the app on a Mac), P15.1b (Android install), P17.1b (a VoiceOver listening pass), P17.9 (a week of reminders); say what you find. **P18.6**: announce Day by Word where you choose. Optional: add daybyword.com to a search engine's own console and submit its sitemap |
 | **Live** | https://daybyword.com serves 8530d91 (deployed 2026-12-03), open to search engines. The app: https://apps.apple.com/us/app/day-by-word/id6829425132, 1.0.0 (build 168), US only, free. |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2026-12-04 |
 
 **Name:** **Day by Word** (owner decision D1). The canonical domain is
 **daybyword.com**, registered by the owner at Cloudflare on 2026-10-30. The
@@ -150,7 +150,7 @@ trimmed the path to 1.0 from 148 open items to 103.
 | 18 | Version 1.0 launch | M3 Version 1.0 | 9 | 7 |
 | 29 | Review fixes and two additions (before Phase 18's open items) | M3 Version 1.0 | 15 | 15 |
 | 31 | Checks on devices, after launch | M4 Version 1.1 | 5 | 0 |
-| 30 | The web's engine in the browser | M4 Version 1.1 | 6 | 0 |
+| 30 | The web's engine in the browser | M4 Version 1.1 | 6 | 1 |
 | 26 | Operations and annual maintenance | M4 Version 1.1 | 9 | 0 |
 | 6, 14, 19–25, 27, 28 | After 1.1 | roadmap | — | — |
 
@@ -567,7 +567,8 @@ An agent's suggestion, for the owner to change: do this first after 1.0,
 before Phase 14, whose sync is simpler with a client that can fold; then
 Phase 19, and the historic plans (P10.8, Phase 6).
 
-- [ ] **P30.1** Decide and record how, in a decision that revises E38 and E52: a Vite entry outside SvelteKit's router that bundles `web/src/lib/domain/` (E38's first option), fingerprinted, under the unchanged strict CSP; how the public catalog reaches the browser (a versioned, cacheable file of the served catalog, the same facts the plan pages publish) and is kept for offline; and how the views are drawn without the server's HTML (the same Svelte components through `mount()`, or another way), with the string table still the only source of words.
+- [x] **P30.1** Decide and record how, in a decision that revises E38 and E52: a Vite entry outside SvelteKit's router that bundles `web/src/lib/domain/` (E38's first option), fingerprinted, under the unchanged strict CSP; how the public catalog reaches the browser (a versioned, cacheable file of the served catalog, the same facts the plan pages publish) and is kept for offline; and how the views are drawn without the server's HTML (the same Svelte components through `mount()`, or another way), with the string table still the only source of words.
+  - *Result (agent, 2026-12-04):* E67. The bundle is `web/src/client/reading.ts` imported by the layout as `?worker&url`: one hashed ES module under `/_app/immutable/workers/`, which SvelteKit 3.4 copies to the client on purpose, with no new package or second build. The catalog is `/catalog.json`, read from PostgreSQL, with a format number and an ETag; the service worker keeps it with each release. The views are the same components through `mount()`, with props from the presentation code, which moves out of `src/lib/server/`. A spike in the production build drew `TodayCards` with `mount()` under the unchanged CSP in headless Chrome: 101 KB minified, 30 KB Brotli. The spike was reverted.
 - [ ] **P30.2** Today, marking, undo, the welcome back, and starting a plan, worked out in the browser in place of `reading.js`'s calls to `/api/v1/today`, `/api/v1/events` and `/api/v1/preview`. The engine cases still pass in the browser and on the server (E33).
 - [ ] **P30.3** Progress, History, the calendar file, importing a record and changing a schedule (BUILD.md P29.14, P29.15), the same way.
 - [ ] **P30.4** Offline in full: every flow of the web tour with the server stopped, after one visit online. The queue of marks made offline (P8.11) is retired, since a mark no longer needs the server.

@@ -967,6 +967,8 @@ they use the fixture's storage keys. When a page needs real interaction
 components with `mount()` from a Vite entry outside SvelteKit's router (no
 announcer), a SvelteKit release that sets the announcer's style through
 the CSSOM or a class, or an upstream fix; never a weaker policy.
+*E67 (2026-12-04, P30.1) chose the first: a `?worker&url` entry, mounted
+with `mount()`; SvelteKit's client runtime stays off.*
 
 **One server wrapper.** `web/server.ts` runs adapter-node's handler inside
 `node:http` and adds the Swift server's security headers to every
@@ -1402,6 +1404,10 @@ describes for 1.0; the strict CSP is untouched; no package or build step
 is added. **Cost:** each tap is a round trip, and offline marking
 (P8.11) will need the browser to make event ids itself; when it does, a
 client build of the domain module (E38's first option) is the way.
+
+*Revised by E67 (2026-12-04, P30.1): the browser folds the record itself,
+with a bundle of the domain module, and the endpoints are retired or kept
+for a time under P30.5.*
 
 ### E53. Offline: a service worker for the site, kept days for Today, marks queued with their ids
 
@@ -1863,3 +1869,99 @@ costs nothing and can keep a record from being cleared. It never stands in
 for export and import, which remain the backup the interface names, and a
 site on the iPhone's Home Screen is not cleared by Safari in any case.
 
+
+### E67. The web works out the reader's record in the browser: one bundle, the catalog as a file, Svelte's `mount()`
+
+*2026-12-04, agent (P30.1), revising E38's "no client runtime yet" and
+E52's "worked out on the server".* Phase 30 moves the folding out of the
+compute endpoints and into the reader's browser, so the record never
+leaves it (D45). Three questions, each settled by a spike in the
+production build (`vite build`, served by `server.ts`, Today opened in
+headless Chrome under the unchanged policy):
+
+**1. The bundle: a Vite worker entry, imported by address.** The browser
+code is TypeScript in `web/src/client/` (type-checked and linted as the
+rest of `src/` is, with the DOM). The layout imports its entry as
+`import readingBundle from "../client/reading.ts?worker&url"`. Vite then
+bundles it with everything it imports (the domain module, the shared
+presentation code, the string table, the Svelte components and Svelte's
+client runtime) into one minified ES module at
+`/_app/immutable/workers/reading-<hash>.js`, and the layout links it
+with `<script type="module">`. SvelteKit 3.4 supports this on purpose: its
+build copies worker files the server build emits to the client
+(`exports/vite/build/index.js`, "`?worker&url` imports in server-only
+modules"), and with every page `csr = false` it does so on the path it
+takes. `vite.config.ts` adds `worker: { format: "es", plugins: () =>
+[svelte()] }` from `@sveltejs/vite-plugin-svelte`, already pinned. So
+no new package and no second build. The address carries the contents'
+hash, as E63's scripts do, and adapter-node serves it as immutable. The
+spike's bundle (`TodayCards`, the client runtime and a few domain
+functions) came to 101 KB minified, 30 KB with Brotli. P30.6 states the
+real bundle's size. The layout links the bundle only on the pages that
+run the engine: Today, Progress, a plan's start page and Settings.
+Registering the service worker, which `reading.js` did on every page,
+moves to a small script of its own, linked on every page.
+
+**2. The catalog: `/catalog.json`, kept with each release.** A new route
+serves the catalog being served (`servedCatalog()`, from PostgreSQL, the
+one path E45 requires) as JSON in the form the import stored it: each
+plan's facts and words as the plan pages publish them, its assignments
+written as in plan files with their word counts, the goals, `books.json`
+and the versification table. It has a format number and the import's id,
+with `ETag` and `Cache-Control: no-cache`, so a browser without the
+service worker asks again each visit and usually gets a 304. The browser
+and the server build the same `ServedCatalog` from it with one shared
+function (`BookRegistry`, `Versification` and `parseReading`, as
+`read.ts` does now). The server's reader calls the same function. The
+catalog changes only when a deploy imports it, and every deploy is a new
+build and so a new service worker. The service worker therefore keeps
+`/catalog.json` with the release's files and answers from that copy, and
+works offline from the first visit. A bundle that finds a format it does
+not know asks the network instead. The file is public data. Nothing about
+the reader goes into the request, and it is the only thing the service
+worker keeps that comes from the database. About 70 KB raw (eight plans,
+the registry and the versification).
+
+**3. The views: the same Svelte components, through `mount()`.**
+`TodayCards`, `ProgressView` and the rest are mounted into their
+container with Svelte's client `mount()`, replacing what was there, in
+place of the HTML the endpoints rendered with `svelte/server`. Their
+props come from the presentation code now in `src/lib/server/reading.ts`.
+That code turns the domain module's answers into cards and words from the
+string table, and it moves to `src/lib/reading/` (no `pg`, no server
+imports), so the server endpoints and the browser run the same code while
+the endpoints last (P30.5). The string table stays the only source of
+words. The bundle imports `strings.ts` and nothing else that writes
+words, and the data attributes the pages carry stay as they are. The
+components use no inline `style` and no transitions, so the client
+runtime writes nothing the policy refuses. Seen in the spike: `mount()`
+drew `TodayCards` into `#today` under `script-src 'self'`, `style-src
+'self'`.
+
+The rules stay in the domain module (E33): the bundle calls it as the
+endpoints do, and makes events with its `makeEventID` and wire form, so
+the offline queue's hand-made ids (E53) go. The engine cases still pass in
+Node and in Firefox (`make test-domain-browser`). The production tests
+check that the bundle and the catalog file are served under the policy.
+The web tour drives Today, Progress and starting a plan through the
+bundle in Chrome and Firefox.
+
+**Not chosen:**
+- **SvelteKit's client runtime** (`csr = true` on those pages): 3.4.0's
+  `root.svelte` still writes the route announcer with an inline `style`
+  (checked 2026-12-04), and E38's rule against a weaker policy stands.
+- **A second Vite build** for the browser code: two builds to keep in
+  step, and the layout would need that build's manifest to learn the
+  hashed address. The worker entry gets it from the one build.
+- **Rendering HTML in the browser with `svelte/server`**: it would need
+  server-compiled components and the server runtime in the browser.
+  `mount()` is Svelte's own client API for this.
+- **The catalog inside the bundle**: the build has no database, and the
+  catalog served is the import's (E45), not the build's.
+- **A content-addressed catalog address in each page**: every page that
+  runs the engine would need a server load and the database just to name
+  the file. Keeping it with each release gives the same freshness.
+
+**Cost:** about 30–40 KB more to fetch once per release on the pages that
+run the engine, against a round trip on every view and tap now, and the
+record no longer travels at all.
