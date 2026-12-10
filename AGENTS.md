@@ -20,7 +20,7 @@ wins.
 project and serves readers of every tradition. This repository has no
 SOUL.md, statement of faith, or denominational framework, and must not gain
 one. Do not read, copy, or adapt the SOUL.md files or faith statements of
-the owner's other projects (Grace & Footnotes, Prayerbook Atlas, Beautiful
+the owner's other projects (Prayerbook Atlas, Beautiful
 Corner) for this work. §3 is the whole of this project's voice and conduct.
 
 Contents: [Git rules](#git-rules-owners-standing-instructions) ·
@@ -585,7 +585,7 @@ Agents never:
 - change this repository's visibility, or fork or mirror it beyond the
   Codeberg mirror the owner sets up (D4, D32);
 - change or copy from the owner's other repositories (`prayerbook-atlas`,
-  `beautiful-corner`, the Grace & Footnotes site), apart from daybyword.com's
+  `beautiful-corner`), apart from daybyword.com's
   own entry in `ubuntu-vm-backup` (D22, D34);
 - contact the operators of daybyword.org, or publishers, ministries,
   churches, or beta readers, except through letters and invitations the
